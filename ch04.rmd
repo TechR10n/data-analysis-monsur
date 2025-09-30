@@ -1,0 +1,434 @@
+---
+title: "Conditional Statement, For Loop, and Writing Function"
+author: "Ryan Hammang"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 4.1 Introduction
+R is a versatile programming language, often used for statistical computing and data manipulation. In this
+chapter, we'll explore three fundamental programming concepts: conditional statements, loops, and writing
+functions. These tools will enable you to create dynamic, reproducible code and perform complex data oper-
+ations more efficiently.
+4.2 Conditional Execution
+Conditional statements allow us to control the flow of a program based on certain conditions. In R, the most
+common conditional statements are if, if-else, and else-if. Let's delve into these with some examples.
+4.2.1 The if Statement
+The if statement is used to execute a block of code only if a specified condition is true. If the condition is false, the
+code is skipped. The if() condition can only test a single element, but not a vector of elements (Programiz, n.d.).
+The general syntax is
+if (cond) expr
+• Here, cond is a length-one logical vector that is not NA.
+• Because cond is length one, the operators used for compound logical expressions in cond are usually
+&& (and) and (or).
+• if constructions arise most commonly in loops and functions. The simple statement is shown below:
+x=-3
+if (x<0) print("x is a negative number")
+## [1] "x is a negative number"
+if (x‹0) print("x is a negative number")
+
+Let's consider another example
+X=5
+y=10
+if(X==7 || y==10) print("yes")
+## [1] "yes"
+if (x==7 && y==10) print("yes")
+4.2.2 The if-else Statement
+The if-else statement extends the if statement by adding an alternative block of code that runs if the condition
+is false. The conditional if...else statement is used to test an expression similar to the if statement. However,
+rather than nothing happening if the test_expression is FALSE, the else part of the function will be evalu-
+ated. The if else suffers from the same logic constraint found in if; it too only evaluates the first element
+in the column (Programiz, n.d.).
+Syntax: if (cond) {expr1) else {expr2}
+• expri is evaluated if cond=TRUE.
+• expr2 is evaluated if cond=FALSE.
+• else expr2 is optional.
+• Both exprl and expr2 can be (and often are) grouped expressions.
+X=-3
+if (x<0) print("x is a negative number") else
+print("x is either a positive number or zero")
+## [1] "x is a negative number"
+x=5
+if (x‹0) print('x is a negative number") else
+print("x is either a positive number or zero")
+## [1] "x is either a positive number or zero"
+x=5
+y=10
+if(x==7 && y==10)print("yes") else print("no")
+## [1] "no"
+X = 1
+y = 3
+if (x › y) {
+Z = x *
+print("× is larger than y")
+} else {
+7 = x + 5 *
+print("x is less than or equal to y")
+}
+## [1] "x is less than or equal to y"
+Z
+## [1] 16
+
+4.2.3 The else-if Statement
+The else-if statement allows you to specify multiple conditions to be checked in sequence
+(Programiz, n.d.). It works as follows:
+Syntax: if (cond) exprl else if (cond) expr2 else expr3
+
+if (x<0) print ("x is a negative number") else if (x==0) print('x is zero") else print("x is a positive number")
+## [1] "x is a negative number"
+if (x<0) print('x is a negative number") else if (X==0)
+print("x is zero") else print("x is a positive number")
+## [1] "x is zero"
+if (x‹0) print ('x is a negative number") else if (x==0)
+print('x is zero") else print("x is a positive number")
+## [1] "x is a positive number"
+4.2.4 The ifelse() Function
+The ifelse() function is a vectorized condition that can test conditions for each element in a vector. The syntax
+is shown below.
+Syntax: ifelse(cond, exprIfTrue, exprIfFalse)
+• Here, cond is an object of mode "logical" (e.g., vector or matrix).
+• Function returns an object of the same dimension as cond, with TRUE values being replaced by
+exprifTrue and FALSE values being replaced by expriffalse.
+• Sometimes useful, but this function can be replaced by an assignment with subscripts, which is often
+taster.
+Example 1.
+v = C(1,2,3,4,5, 6)
+ifelse(v %% 2 == 0, "even" , "odd"')
+## [1] "odd" "even" "odd" "even" "odd" "even"
+
+Example 2.
+animals=c("bird", "fish", "mammal", "fish". , "mammal", "fish", "bird")
+ifelse(animals=="fish" ', "swims", "doesn't swim")
+## [1] "doesn't swim" "swims" "doesn't swim" "swims" "doesn't swim"
+## [6] "swims" "doesn't swim"
+
+Example 3. Suppose we are given the height and weight of 15 students.
+heights=c(58,59,60,61,62,63,64,65, 66,67,68,69,70,71,72)
+weights = c(115,117,120, 123, 126, 129, 132, 135, 139, 142, 146, 150, 154, 159, 164)
+htwtdata=data.frame(heights,weights)
+hmean = mean (htwtdata$heights)
+wmean = mean (htwtdata$weights)
+ifelse( hmean > 61 & wmean > 120, x<-5, x<-6)
+## [1] 5
+htwt_cat=ifelse(heights>67 | weights >150, "high", "low")
+htwt_cat
+## [1] "low" "low" "low" "low" "low" "low" "low" "low" "low" "low"
+## [11] "high" "high" "high" "high" "high"
+Example 4.
+Suppose we are given the final scores of the 15 students. We created a vector of the final scores of the 15
+students and called it final_score.
+_score=c (39, 51, 60, 65, 72, 78, 79, 83, 85, 85, 87, 89, 91, 95, 96, 97, 100, 100)
+passfail=ifelse(final_score›=60, "pass", "fail")
+passfail
+## [1] "fail" "fail" "pass" "pass" "pass" "pass" "pass" "pass" "pass" "pass"
+## [11] "pass" "pass" "pass" "pass" "pass" "pass" "pass" "pass"
+
+Example 5.
+Suppose we want to create a variable called grade that is assigned as follows:
+if final_score < 60
+if 60 ≤ final_score ‹ 70
+if 70 ≤ final_score ‹ 80
+if 80 ≤ final_score < 90
+if 90 ≤ final_score
+grade=ifelse(final_score‹60,"F" , ifelse (final_score‹70, "D"
+ifelse(final_score‹80,"C", ifelse(final_score‹90, "B" ', "A"))))
+grade
+## [1] "F" "F" "D" "D" "C" "C" "C" "B" "В" "В" "В" "В" "A" "A" "A" "A" "A" "A"
+
+4.3 Loops in R
+Loops are used to repeat a block of code multiple times. The most commonly used loop is the for loop.
+
+4.3.1 The for Loop
+A for loop executes a block of code for each element in a sequence. The general syntax is provided below,
+where i is the counter, and as i assumes each sequential value defined (1-100 in this example), the code in the
+body will be performed for that ith value.
+The general index specifies the variable.
+Syntax of for Loop
+for (variable in vector) {
+commands
+
+for(i in 1:100){
+do stuff here with i
+}
+Example 6.
+for (i in 1:5){
+print (i^2)
+}
+## [1] 1
+## [1] 4
+## [1] 9
+## [1] 16
+## [1] 25
+for (i in c(-3,6,2,5, 9)) {
+print (i^2)
+}
+## [1] 9
+## [1] 36
+## [1]4
+## |1| 25
+## [1] 81
+
+4.3.2 Storing Results in a Vector
+Sometimes, you may want to store the results of each iteration in a vector for further analysis. To do this,
+initialize an empty vector and populate it inside the loop.
+Example 7.
+Suppose we want to store the result in a vector and use it later. We can define an empty storage vector before
+the for loop function.
+
+Storage=numeric ()
+##OR
+Storage=c ()
+for (i in 1:5) {
+Storage[i]=i^2
+}
+Storage
+## [1] 1 4 9 16 25
+x=c (-3,6, 2,5, 9)
+for (i in x) {
+print (i^2)
+}
+## [119
+## [1] 36
+## [1] 4
+## [1] 25
+## [1] 81
+
+We can print a vector of results.
+x=c (-3,6, 2,5, 9)
+for (i in x) {
+print (c(i, 1^2))
+}
+## [1] -3 9
+## [1] 6 36
+## [1] 2 4
+## [1] 525
+## [1] 9 81
+Storage1=numeric ()
+for (i in 1:5){
+Storage1[i]=(x[i])^2
+}
+Storage1
+## [1] 9 36 4 25 81
+
+4.4 Writing Functions
+Writing custom functions in R allows you to encapsulate code into reusable units. This can simplify complex
+operations and make your code more readable and maintainable.
+One of the most powerful features of R is the user's ability to expand existing functions and write custom
+functions. We will give an introduction to writing functions in R.
+• Structure of a function
+• Creating your own function
+• Examples and applications of functions.
+4.4.1 Introduction
+Functions are an important part of R because they allow the user to customize and extend the language.
+
+• Functions allow for reproducible code without copious/error-prone retyping.
+• Organizing code into functions for performing specified tasks makes complex programs tractable.
+• They are often necessary to develop your own algorithms or take existing functions and modify them
+to meet your needs.
+4.4.2 Structure of a Function
+Functions are created using the function() directive and are stored as R objects. Functions are defined by:
+• A function name with assignment to the function() directive. (Function names can be almost anything.
+However, the usage of names of existing functions should be avoided.)
+• The declaration of arguments/variables 'passed' to the function
+• Finally, giving the operations (the function body) that perform computations on the provided
+arguments
+The basic structure of a function is:
+my func=function(argl, arg2, arg3, ...){
+< commands >
+return(output.object)
+
+• Function arguments (argl, arg2, ...) are the objects "passed' to the function and used by the function's
+code to perform calculations.
+• The < commands > part describes what the function will do to argl and arg2.
+• After doing these tasks, return) the output of interest. (If this is omitted, output from the last
+expression evaluated is returned.)
+Calling a Function
+Functions are called by their name followed by parentheses containing possible argument names. A call to the
+function generally takes the form:
+my.func(arg|=exprl, arg2=expr2, arg3=exp3,...)
+or
+my. Junc(exprl, expr2, expr3,...)
+• Arguments can be 'matched' by name or by position.
+• A function can also take no arguments; entering my.func() will just execute its commands. This can
+be useful if you do exactly the same thing repeatedly.
+• Typing just the function name without parentheses prints the definition of a function.
+Function Body-More Details
+The function body appears within {curly brackets). For functions with just one expression, the curly
+brackets if are not required-but they may help you read your code.
+Example 8.
+square = function (x) x * x;
+square (1:5)
+## [1] 1 4 9 16 25
+
+• Individual commands/operations are separated by new lines.
+• An object is returned by a function with the return( command, where the object to be returned
+appears inside the parentheses. Experts: you can return() from any place in the function, not just in
+the final line.
+• Variables that are created inside the function body exist only for the lifetime of the function. This
+means that they are not accessible outside of the function, in an R session.
+Example 9. Returning a single value
+Here's a function for calculating the coefficient of variation (the ratio of the standard deviation to the mean)
+for a vector:
+
+coef.of.var = function (x){
+meanval = mean(x,na.rm=TRUE) #recall this means "ignore NAs"
+saval = sa (x,na.rm=TRUE)
+return (sdval/meanval)
+data (airquality) # make the data available in this R session
+coef.of.var (airquality$Ozone)
+## [1] 0.7830151
+
+Translated, this function says, 'if you give me an object, that I will call x, I will store its mean() as meanval,
+then its sd() as sdval, and then return their ratio sd val/meanval."
+Doing this to the air quality's 1973 New York ozone data.
+Example 10. Returning multiple objects
+A function can return multiple objects/values by using list—which collects objects of (potentially) different
+types. The function below calculates estimates of the mean and standard deviation of a population, based on
+a vector (x) of observations:
+popn.mean.sd=function(x){
+n = length (x)
+mean.est = mean (x, na. rm=TRUE)
+var.est = var(x,na.rm=TRUE)* (n-1)/n
+est = list(mean=mean.est, sd=sqrt (var.est))
+return (est)
+}
+results=popn.mean.sd(airquality$Ozone)
+attributes (results)
+## Snames
+## [1] "mean" "sd"
+results$mean
+## [1] 42.12931
+results$sa
+## [1] 32.8799
+
+Example 11. Write a function called "distance_categorical" that takes two argument vectors, x and y, and
+returns the number of elements that are different. The first two lines inside the curly bracket for the function
+should be 'x=as.character(x)' and 'y=as character(y). Verify that your function returns 3 when using vector
+v1=c() v2=c()
+Solution
+
+distance_categorical=function(x,y){
+x=as. character(x)
+y=as.character (y)
+return (sum (x! =y))
+}
+v1=c("Male", "GA", "Out-state", "STAT2360". , "Adidas". , "A")
+V2=C ("Female", "GA", "In-state", "STAT2360", "Nike", "A")
+distance_categorical (v1, v2)
+## [1] 3
+
+Example 12. Write a function called variance with an argument x that calculates the variance of x, that is,
+Var(x) = (21= (x; - I) -/ (n- 1). Use the function variance to calculate the variance of the vector x = c(1.000000,
+1.473684, 1.947368,2.421053,2.894737,3.368421,3.842105,4.315789,4.789474,5.263158,5.736842,6.210526,
+6.684211,7.157895,7.631579,8.105263,8.578947,9.052632, 9.526316, 10.000000).
+Solution
+
+variance=function(x){
+n=length (x)
+m=mean (x)
+sq_err= (x-m) ^2
+return (sum(sq_err)/ (n-1))
+}
+variance (x=c (1.000000,1.473684, 1.947368, 2.421053, 2. 894737,
+3.368421,3.842105, 4. 315789, 4. 789474, 5. 263158, 5. 736842,
+6.210526, 6.684211, 7.157895, 7. 631579, 8. 105263, 8. 578947,
+9.052632,9.526316,10.000000))
+## [1] 7.853186
+
+Example 13. Write a function called firstTwoChars with an argument txt that extracts the first two characters
+of any bit of text using the substr() function. Evaluate the function for the "Hello".
+Solution
+
+firstTwoChars = function(txt){
+twoch = substr(txt, 1, 2)
+return (twoch)
+}
+firstTwoChars("Hello")
+## [1] "He"
+
+Exercises
+1. Write an R code using itelse to replace all the missing values and not a number values from the
+vector data=c(11,7,NA,9,NA, 13,15,NaN, 19,17,14,NaN) with the mean of the nonmissing values of
+the vector data.
+2. Create a matrix A with the numbers 1:60 with nrow=10 and byrow=TRUE. Write a for loop to calcu-
+late the mean for each row.
+3. Consider the built-in iris dataset in R. Write an R code using for loop and if else if statement to create
+a new column that assigns a number for each species like setosa as O, virginica as 2, and versicolor as
+1. Also, write an R code using ifelse statement to create a new column that assigns a number for each
+species like setosa as 0, virginica as 2, and versicolor as 1. Use head() and tail functions to print the
+first and last few observations.
+4. Consider the dataset Weight Measurements uploaded in eLC. Read this data in R using the function
+read.csv() and store this data as newdata. This dataset contains two variables—height (measured in
+inches) and weight (measured in Ibs).
+(a) Write an R code using for loop to create a new variable BMI which is defined to be BMI = 703
+× weight/height?, and add this new variable BMI into the data frame newdata.
+(b) Write an R code to add an additional column called Overweight, which is to be a factor whose
+entries are either Yes or No depending on whether the BMI index is 20 or greater using for loop
+and if-else. Find the mean weight based on the different levels of Overweight.
+5. Write a function called "cumulative_sum" that takes an argument called 'x' and returns a vector (of
+the same length as 'x') whose ith element is the sum of the 1st, 2nd, ..., ith element of 'x'. Use this
+function to find the cumulative sum of the vector c(10, 12, 14,15, 20, 28).
+6. Write a function called 'fracdistinct' that takes an argument called vector 'x' and returns the fraction
+(a number between 0 and 1) of elements of 'x' that are distinct. Find the fraction of distinct elements
+of x=c(1,1,2,6,6,8,8,6) and x=c(2,3,2,5,6)
+7. Write a function called SeriesSum with arguments n, m, and z to calculate the sum of the series
+M"=！ K™_' . Evaluate the function with n = 5, m = 2, and z = 2.
+8. A retail store would like to implement a discount system for its customers. Write a function in R
+called calculate_discount that returns the total amount a customer needs to pay after applying the
+discount. The function should take the following four arguments:
+• original_price: The original price of the item.
+• discount_rate: The discount percentage to be applied (either 0-1 or 0-100).
+• tax_rate: The sales tax percentage on the item.
+• pre_discount: An optional argument (default = TRUE) to determine whether the tax is calculated
+before or after applying the discount.
+Test your function using the following cases:
+• original_price = $50, discount_rate = 0.10, tax_rate = 0.08, pre_discount = TRUE
+• original_price = $30, discount_rate = 20, tax_rate = 0.07, pre_discount = FALSE
+• original_price = $100, discount_rate = 0.25, tax_rate = 0.05, pre_discount = TRUE
+• original_price = $80, discount_rate = 15, tax_rate = 0.10, pre_discount = FALSE
+9. Write a function named CheckNumeric with an argument x that iterates through each element in a
+list, verify if it's a numeric vector, and if it is, it prints the numeric values. Evaluate the function using
+x=list ("Red", "Green", c(21,32,11), TRUE, 51.23, 119.1).
+
+10. Write a function called myfunction with the argument myparameter that adds 2 to every value if the
+argument myparameter is numeric; otherwise, print("Sorry. This function requires a value of type
+numeric."). Evaluate this function using myparameter =22 and myparameter="hello".
+11. Write a function that takes two arguments x and y. We'll call this function addTogether. If x and y are
+both numeric, then x + y; otherwise print "Sorry, please enter two numbers"). Evaluate this function
+using x = 5, y = 15 and x = 5, y= "a".
+References
+Programiz. (n.d.). Rifelse() function. https://www.programiz.com/r/if-else; https://www.programiz.com/i/
+ifelse-function
+
+
+
+
+
+
+
+
+
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

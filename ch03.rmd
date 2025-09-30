@@ -1,0 +1,1395 @@
+---
+title: "Data Visualization"
+author: "Ryan Hammang"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## 3.1 Introduction to Data Exploration
+Data exploration is a crucial initial phase in data analysis where analysts examine a large dataset to identify
+patterns, characteristics, and points of interest. The primary objective is to gain a broad understanding of
+significant trends that may warrant further, more detailed investigation. While the terms "data exploration"
+and "exploratory data analysis" (EDA) are often used interchangeably, "data exploration" is more commonly
+associated with data science, whereas "exploratory data analysis" is a term more prevalent in statistical con-
+texts. Regardless of the terminology, both concepts describe the essential process of uncovering insights from
+data during its preliminary stages.
+3.1.1 Objectives of Exploratory Data Analysis
+According to the objectives outlined in the EDA literature, the main goals include:
+1. Suggesting hypotheses about the causes of observed phenomena.
+2. Assessing the assumptions underlying statistical inference.
+3. Supporting the selection of appropriate statistical tools and techniques.
+4. Providing a basis for further data collection through surveys or experiments.
+EDA traditionally emphasizes laying the groundwork for hypothesis testing, enabling analysts to refine their
+approaches and understand the data's potential implications.
+3.1.2 Key Steps in Data Exploration
+1. Understanding the basic elements of the data: the dimensions of the data, what rows and columns
+or other dimensions represent, what variables are measured, and so on.
+2. Data visualization: making plots and other visual representations to understand the distributions of
+variables and relationships between variables.
+3. Making data tables: data tables are another useful way of summarizing data and the relationships
+between variables.
+4. Dimension reduction: includes methods such as principal component analysis that can be used to
+simplify the data to find underlying relationships.
+
+3.1.3 Understanding the Basic Elements of the Data
+The first step in data exploration is understanding the data itself. This means examining the dimensions of the
+dataset, what those dimensions signify, and the types of quantities measured. Let's first read in the college
+scorecard data to better understand its structure:
+
+library(tidyverse)
+collegedata=read_csv("collegescorecard.csv" , na=c ("NULL", "Privacy_Suppressed"))
+## Rows: 7666 Columns: 2383
+## — Column specification
+## Delimiter: ". , "
+## chr (1217): INSTNM, CITY, STABBR, ZIP, DEATH_YR2_RT, COMP_ORIG_YR2_RT, COMP_...
+## dbl (465): UNITID, OPEID, OPEID6, SCH_DEG, MAIN, NUMBRANCH, PREDDEG, HIGHDE...
+## lgl (701): ACCREDAGENCY, INSTURL, NPCURL, HCM2, LOCALE, LOCALE2, LATITUDE, ...
+##
+## i Use 'spec()' to retrieve the full column specification for this data.
+## i Specify the column types or set 'show_col_types = FALSE' to quiet this message.
+dim (collegedata)
+[1] 7666 2383
+gun_data = read_csv "full_data.csv")
+## New names:
+## Rows: 100798 Columns: 11
+## — Column specification
+## Delimiter: ","
+chr
+## (5): intent, sex, race, place, education dbl (6): ...1, year, month, police,
+## age, hispanic
+## i Use 'spec()' to retrieve the full column specification for this data. i
+## Specify the column types or set 'show_col_types = FALSE' to quiet this message.
+dim (gun_data)
+[1] 100798 11
+
+3.1.4 College Data
+The college data has 7,666 rows and 2,383 columns. We can learn a lot about this data by looking at the Data
+Documentation document available from the Department of Education. I have put this on data content.
+From this document, we learn that rows are individual institutions of higher learning and columns are various
+pieces of data reported for each institution. From the Data Documentation:
+These data are provided through federal reporting from institutions, data on federal financial aid, and tax
+information. These data provide insights into the performance of institutions that receive federal financial
+aid dollars and the outcomes of the students of those institutions. A complete set of these data for all active
+Integrated Postsecondary Education Data System (IPEDS) institutions that participate in Title IV programs
+(either by disbursing aid or through deferments) and that are not solely administrative offices is available on
+the Scorecard data webpage and API. In addition, some institutions that do not participate in Title IV pro-
+grams are also included in the data if they meet similar criteria to Title IV--participating institutions? . A sub-
+set of these data elements is displayed on the consumer-facing College Scorecard website for undergraduate
+
+institutions that are currently operating. Note that historical information for non-Title IV institutions (i.e.,
+metrics from 1996-1997 to 2016-2017) is not yet incorporated into the Scorecard data, but the inclusion of
+those data is planned for a future release.
+Title IV refers to federal financial aid funds. Thus, this dataset includes all institutions of higher learning that
+use federal financial aid.
+Because of the large and diverse variables recorded, it is hard to get a sense of this data without spending time
+looking at the documentation. The table of contents of the Data Documentation document gives an overview
+of the types of variables measured. Spend some time looking at this to get an idea of what is there.
+3.1.5 Gun Data
+The gun data has 100,798 rows and 11 columns (Casselmen et al., 2024). Our first question: What do these
+rows and columns represent? See the links below:
+https://github.com/fivethirtyeight/guns-data
+https://fivethirtyeight.com/features/gun-deaths/
+From reading these links, we discover that the data is collected by the Centers for Disease Control (CDC) and
+is based on death certificates. Each row of the data represents an individual death due to a gun in the years
+2012 to 2014. The columns of the data are different pieces of information about the deaths. Thus, there are
+100,798 individual gun deaths in the dataset, and there are 11 variables recorded for each one. We can get a
+summary of the variables by looking at the tibble.
+Often, it may be more useful to look directly at the data in the data frame. Furthermore, we will have to look
+at data documentation to know exactly what the variables are (this is often not clear from the data). From the
+data documentation, we find out that the variables are as follows:
+
+Variable Description
+Year Year of death
+Month Month of death
+Intent Intent of the person shooting
+Police 1 if police were involved in shooting; 0 if not
+Sex Sex of person who died
+Age Age of person who died
+Race Race of person who died
+Hispanic
+Location Location where death occurred
+Education Education level of person who died
+
+## 3.2 Data Visualization
+Data visualization is the art of creating visual representations of data, especially graphs that illustrate rela-
+tionships and distributions. In R, the graphics package is commonly used for generating base graphs such
+
+as scatter plots and boxplots. In addition, the ggplot2 package, part of the tidyverse, is a powerful tool for
+creating sophisticated visualizations.
+3.2.1 Getting Started With Basic Plots
+The graphics package is used for plotting base graphs such as scatter plots and boxplots. A complete list of
+functions with help pages can be obtained by typing: library(help = "graphics").
+3.2.2 Introduction to Graphics in R
+The availability of powerful and flexible systems for graphics represents one of R's greatest strengths. The
+term "systems" is used in the plural form because various packages extend or provide alternatives to R's base
+graphics system. This diversity enhances the capability to create complex and customizable visualizations,
+catering to different user needs and preferences.
+We will focus mainly on ggplot2.
+• There is also a parallel system called grid graphics that has additional capabilities.
+• The lattice package, which mimics and extends trellis graphics from S and S-PLUS, is built on grid.
+It is very useful, but beyond the scope of this course.
+• The ggplot2 package is also based on grid. It is part of the tidyverse, a set of R packages developed
+by Hadley Wickham and others at RStudio. The ggplot2 package provides a sophisticated and elegant
+system for graphics. ggplot2 allows a great deal of flexibility in making plots relative to the standard
+R plotting functions.
+We can load ggplot2 by loading the tidyverse. We can also load it individually.
+3.2.3 R Graphics Cookbook
+A useful reference for making plots with ggplot2 is the R Graphics Cookbook. Like R for Data Science, it is
+available free online. See the link below.
+https://r-graphics.org/
+3.2.4 Grammar of Graphics
+Just as the grammar of language helps us construct meaningful sentences out of words, the Grammar of
+Graphics helps us construct graphical figures out of different visual elements. This grammar gives us a way
+to talk about parts of a plot: all the circles, lines, arrows, and words that are combined into a diagram for vis-
+ualizing data. Originally developed by Leland Wilkinson, the Grammar of Graphics was adapted by Hadley
+Wickham to describe the components of a plot, including
+• the data being plotted
+• the geometric objects (circles, lines, etc.) that appear on the plot
+• a set of mappings from variables in the data to the aesthetics (appearance) of the geometric objects
+• a statistical transformation used to calculate the data values used in the plot
+• a position adjustment for locating each geometric object on the plot
+• a scale (e.g., range of values) for each aesthetic mapping used
+• a coordinate system used to organize the geometric objects
+• the facets or groups of data shown in different plots.
+
+3.2.5 The Basics
+In order to create a plot, you:
+1. Call the ggplot function which creates a blank canvas.
+2. Specify aesthetic mappings which specify how you want to map variables to visual aspects.
+3. Add new layers that are geometric objects which will show up on the plot.
+This section will show some basics of plotting using the college scorecard data.
+A significant interest in the college scorecard data stems from the desire to gain a deeper understanding of
+the college debt crisis, a topic frequently highlighted in the news. Despite its prominence in media cover-
+age and political discussions, this issue is often presented in a way that lacks sufficient context for clear
+comprehension.
+Let's think about factors that might impact the cost of college. For example, we might expect that an institu-
+tion with higher faculty salaries might cost more. Let's explore this. The dataset has numerous variables that
+are related to the college expenses. The average net price for students from families with an income between
+$48,001 and $75,000 will be selected for analysis. According to the Data Documentation:
+There are several elements in the dataset that describe the average net price, derived from the full cost of
+attendance (including tuition and fees, books and supplies, and living expenses) minus federal, state, and
+institutional grant/scholarship aid, for full-time, first-time undergraduate Title IV-receiving students.
+The average net price will be plotted on the y-axis, while the average monthly faculty salary will be repre-
+sented on the x-axis. This visualization aims to reveal potential relationships between faculty compensation
+and student costs.
+ggplot(data=collegedata, aes (x=AVGFACSAL, y=NPT43_PUB) ) + geom_point ()
+## Warning: Removed 6104 rows containing missing values (geom_point()).
+
+Note: The warning about removing 6,104 rows is because the variable NPT43_PUB is the net cost of attend-
+ance for public institutions. This variable is missing (NULL) for private institutions, and thus, the correspond-
+ing rows are removed.
+The code above shows the basic syntax for the ggplot function. With ggplot2, you begin a plot with the
+function ggplot). The ggplot) creates a coordinate system that you can add layers to. The first argument of
+ggplot() is the dataset to use in the graph. Hence, ggplot(data = collegedata) creates an empty graph, but it's
+not very interesting, so I'm not going to show it here.
+The aesthetic mappings specify how you want to map variables to visual aspects. In this case, we are simply
+mapping the AVGFACSAL and NPT43_PUB variables to the x and y axes.
+3.2.6 Aesthetic Specifications
+Look at vignette(). This vignette summarizes the various formats that grid drawing functions take. Most of
+this information is available scattered throughout the R documentation.
+The function geom_point) adds a layer of points to your plot, which creates a scatterplot. ggplot2 comes
+with many geom functions that each add a different type of layer to a plot. You'll learn a whole bunch of them
+throughout this course.
+3.2.7 Aesthetic Mappings
+Consider the plot above. It does appear that higher college costs are associated with higher faculty pay, but
+there is a lot of scatter in the relationship. Interestingly, the highest faculty salaries are associated with inter-
+mediate costs of attendance. If we assume that higher faculty salaries are at least a rough proxy for the quality
+of the faculty in some sense, then it appears that students at these institutions are getting a good deal and it
+would be interesting to know more about the institutions.
+One place to start would be to get a big picture idea of the types of institutions. The variable HIGHDEG tells
+the highest degree type offered by the institution:
+Highest degree awarded:
+O Nondegree granting
+1 Certificate degree
+2 Associate degree
+3 Bachelor's degree
+4 Graduate degree
+How can we include this information in the plot?
+An aesthetic in ggplot2 refers to a visual property of the objects in the plot, including things such as color,
+shape, and transparency. The aes function is used with ggplot2 to construct aesthetic mappings. For example,
+the code below demonstrates how to map color to the variable HIGHDEG. The factor function is used to
+convert the variable into a factor (i.e., a categorical variable).
+ggplot(data = collegedata, aes (x = AVGFACSAL, y = NPT43_PUB, color=factor(HIGHDEG)))
++ geom_point ()
+## Warning: Removed 6104 rows containing missing values (geom_point()).
+
+To map an aesthetic to a variable, associate the name of the aesthetic with the name of the variable inside
+aes(). ggplot2 will automatically assign a unique level of the aesthetic (here a unique color) to each unique
+value of the variable, a process known as scaling. ggplot2 will also add a legend that explains which levels
+correspond to which values.
+We see that institutions that offer only associate degrees are generally lower cost to attend and have lower
+faculty salaries. Institutions that offer graduate degrees are generally more expensive and have higher faculty
+salaries. Institutions that offer bachelor's degrees but not graduate degrees seem to be spread across the full
+spectrum in terms of both cost and faculty salary. We see that the high faculty salary—intermediate cost insti-
+tutions are all graduate degree institutions.
+We can change other properties. In the code below, the shape of the points is modified instead of the color.
+ggplot(data = collegedata, aes (x = AVGFACSAL, y = NPT43_PUB, shape=factor(HIGHDEG))) + geom_point()
+## Warning: Removed 6104 rows containing missing values ('geom_point()).
+
+In this case, both the shape and color of the points are adjusted.
+ggplot (data = collegedata, aes (x = AVGFACSAL, y = NPT43_PUB,
+shape=factor(HIGHDEG), color=factor (HIGHDEG))) + geom_point ()
+## Warning: Removed 6104 rows containing missing values ('geom_point()).
+
+30000-
+
+88.#
+四| factor(HIGHDEG)
+20000-
+0
+1
+2
++ 3
+NPT43_PUB
+10000包. 4
+
+0-
+10000 20000
+AVGFACSAL
+
+We can also use different aesthetic mappings for different variables. In this code, color represents the highest
+degree awarded, while shape denotes the region of the country where the institution is located.
+ggplot (data = collegedata, aes (x = AVGFACSAL, у = NPT43. _PUB,
+shape=factor(REGION), color=factor(HIGHDEG))) +
+geom_point ()
+## Warning: The shape palette can deal with a maximum of 6 discrete values because more
+## than 6 becomes difficult to discriminate
+## i you have requested 10 values. Consider specifying shapes manually if you need
+## that many have them.
+## Warning: Removed 6604 rows containing missing values (geom_point ()).
+
+300001
+2
++ 3
+4
+* 5
+20000-
+6
+7
+8
+9
+NPT43_PUB
+10000-
+迎辣
+factor(HIGHDEG)
+0
+#행
+1
+本＋
+0• 2
+10000 20000 • 3
+AVGFACSAL 4
+
+Note that the ggplot2 will only discriminate six different levels for aesthetic mappings. This is because it
+becomes hard to distinguish when there are more. It is probably not a good idea, but you can specify more
+levels manually if you need to.
+The x- and y-axes are also aesthetic mappings:
+Note the syntax of the aes function:
+aes (x = AVGFACSAL, y = NPT43_PUB, shape=factor(HIGHDEG), color=factor (HIGHDEG))
+## Aesthetic mapping:
+## * -› AVGFACSAL•
+## * y -› 'NPT43_PUB*
+## * 'shape' -› 'factor(HIGHDEG)'
+## * 'colour -> factor (HIGHDEG)
+
+The x and y arguments have the same status as shape and color. That is, the x-axis and y-axis are considered
+aesthetic mappings as well.
+Another useful option is alpha. We can use the option alpha to control the transparency. Legal alpha values
+are any numbers from 0 (transparent) to 1 (opaque). The default alpha value usually is 1. The alpha can be set
+to a constant value, or it can be mapped via a scale.
+Example 1.
+(a) Make a plot similar to those above, but for private institutions. Make the colors of points correspond
+to HIGHDEG. Set the transparency to 0.5.
+(b) Make the same plot, but have the size of the points correspond to HIGHDEG.
+
+The plots are shown below. It is interesting to see that the pattern of cost of attendance versus faculty sal-
+ary looks very different for private versus public institutions. There does not appear to be a relationship
+between the cost of attendance and faculty salary for private institutions. In fact, the institutions with the
+highest faculty salaries have relatively low costs of attendance. We will see later that the cluster of insti-
+tutions with high faculty salaries and low cost of attendance are elite private schools (Ivy League schools
+and similar).
+(a)
+ggplot(data = collegedata) +
+geom_point(mapping = aes(x = AVGFACSAL, y = NPT43_PRIV, color=factor(HIGHDEG), alpha=0.5))
+## Warning: Removed 5581 rows containing missing values ('geom_point()').
+
+100000-
+
+75000alpha
+• 0.5
+
+50000-
+factor(HIGHDEG)
+1
+NPT43_PRIV 0
+• 2
+25000-
+• 3
+4
+
+10000 20000
+AVGFACSAL
+(b)
+ggplot(data = collegedata) +
+geom_point (mapping = aes (x = AVGFACSAL, y = NPT43_PRIV, size=factor(HIGHDEG)))
+## Warning: Using size for a discrete variable is not advised.
+## Warning: Removed 5581 rows containing missing values ('geom_point()').
+
+100000-
+
+75000-
+factor(HIGHDEG)
+• 0
+500001
+2
+3
+NPT43_PRIV
+250004
+
+0-
+
+10000 20000
+AVGFACSAL
+
+3.2.8 Specifying Aesthetics
+In the examples above, we let ggplot choose the color associated with each level of the variable. We can spec-
+ify the colors using the function scale_color_manual as shown in the examples below.
+In the first example, we specify the color that goes with the level. In the second example, the colors will be
+assigned to the levels by the order of the levels. This is arbitrary, so it is often better to specify yourself.
+ggplot(data = collegedata, aes(x = AVGFACSAL, y = NPT43_PUB, color=factor(HIGHDEG)))+
+scale_color_manual(values=c("4"="red","3"="blue", "2"="green", "1"="yellow", "O"="orange")) +
+geom_point ()
+## Warning: Removed 6104 rows containing missing values (geom_point()).
+
+30000-
+
+factor(HIGHDEG)
+20000-
+0
+1
+2
+• 3
+NPT43_PUB
+10000• 4
+
+0-
+10000 20000
+
+ggplot(data = collegedata) +
+geom_point(mapping = aes (x = AVGFACSAL, y = NPT43_PUB, color=factor(HIGHDEG) )) +
+scale_color_manual(values=c("red", "blue", "green". "yellow", "orange"))
+## Warning: Removed 6104 rows containing missing values ('geom_point()').
+
+30000-
+
+factor(HIGHDEG)
+20000-
+M • 0
+一 1
+• 2
+3
+NPT43
+100004
+
+0-
+10000 20000
+AVGFACSAL
+
+3.2.9 Specifying Labels and Legends
+By default, ggplot2 takes axis and legend labels from the variable names and level names in the data. However,
+this is not very satisfactory—what the heck does NPT43_PUB mean?
+We can specify our x-axis labels, y-axis labels, and main title using functions xlab, ylab, and ggtitle:
+ggplot(data = collegedata, aes (x = AVGFACSAL, y = NPT43_PUB, color=factor(HIGHDEG))) +
+geom_point() +xlab("average monthly faculty")+ ylab("average cost of attendance") +
+ggtitle("Cost of attendance versus faculty salary")
+## Warning: Removed 6104 rows containing missing values ('geom_point()').
+
+Cost of attendance versus faculty salary
+30000-
+
+factor(HIGHDEG)
+20000-
+0
+1
+• 2
+• 3
+4
+average cost of attendance
+• 20
+0-
+10000 20000
+average monthly faculty
+
+##OR
+ggplot(data = collegedata, aes (x = AVGFACSAL, y = NPT43_PUB, color=factor(HIGHDEG))) +
+geom_point() +labs (y="average cost of attendance" ', × = "average monthly faculty") +
+ggtitle("Cost of attendance versus faculty salary")
+## Warning: Removed 6104 rows containing missing values ('geom_point()).
+
+Cost of attendance versus faculty salary
+30000-
+
+factor(HIGHDEG)
+20000-
+0
+1
+• 2
+3
+10000-
+4
+average cost of attendance
+0-
+
+We can modify the legend as shown below:
+ggplot(data = collegedata, aes(x = AVGFACSAL, y = NPT43_PUB, color=factor(HIGHDEG))) +
+geom_point ()+
+scale_color_manual(name="highest degree", values=c("red", "blue", "green", "yellow", "orange"),
+labels=c("non-degree", "certificate", "associates",
+"bachelors". '"graduate")) + xlab "average monthly faculty") +
+ylab("average cost of attendance")+ ggtitle("Cost of attendance versus faculty salary")
+## Warning: Removed 6104 rows containing missing values ('geom_point()).
+
+Cost of attendance versus faculty salary
+30000-
+
+highest degree
+20000-
+• nondegree
+• certificate
+associates
+bachelors
+10000-
+graduate
+average cost of attendance
+0-
+10000 20000
+average monthly faculty
+
+3.2.10 Facets
+We have seen that aesthetics are one way to add additional variables into a plot. Facets are another way. They
+are subplots, with each displaying a different subset of the data.
+The function facet _wrap can be used to make separate plots based on the values of one categorical variable.
+The main argument to facet_wrap is a formula that specifies the variable to split on:
+ggplot(data = collegedata, aes(x = AVGFACSAL, y = NPT43_PRIV)) +
+facet_wrap (~HIGHDEG)
+geom_point() + xlab"average monthly faculty salary")+ ylab("average cost of attendance")+
+ggtitle("Cost of attendance versus faculty salary at private institutions")
+## Warning: Removed 5581 rows containing missing values (geom point()).
+
+Cost of attendance versus faculty salary at private institutions
+0 2
+100000-
+75000-
+50000•
+25000-
+0-
+of attendance
+3 4
+10000 20000
+g 100000-
+75000-
+rage
+· 50000-
+25000-
+0
+10000 20000 10000 20000
+average monthly faculty salary
+This figure shows plots of the cost of attendance versus faculty salary split out by the highest degree offered.
+These plots are for private institutions. Separating the institutions this way makes things more clear. There
+appears to be a strong relationship between faculty salary and cost of attendance for two-year colleges. There is
+no clear pattern for four-year and graduate institutions. These institutions are overall more expensive and have
+higher faculty salaries than two-year institutions, which drives an overall pattern of higher cost of attendance for
+higher faculty salaries. However, this appears to be driven more by differences between types of institutions than
+by differences within the types of institutions. Further discussion on this topic will be provided below.
+The function facet_grid can be used to split out plots by two variables:
+ggplot(data = collegedata) +
+geom_point(mapping = aes(x = AVGFACSAL, y = NPT43_PRIV)) +
+facet_grid(HIGHDEG~MAIN) + xlab("average monthly faculty salary")+
+ylab("average cost of attendance")+ggtitle("Cost of attendance versus faculty salary at
+private institutions")
+## Warning: Removed 5581 rows containing missing values ('geom_point)).
+
+Cost of attendance versus faculty salary at private institutions
+0 1
+100000-
+75000-
+..
+2000-
+75000-
+50000-
+25000op.
+atter 100000
+75000-
+50000N
+of
+25000-
+cost 0-
+100000-
+75000-
+rage 50000
+ave 25000-
+100000-
+75000-
+50000-
+25000-
+0-
+10000 20000 10000 20000
+average monthly faculty salary
+
+This figure splits out plots by the highest degree and main campus or not of the institutions. O means not main
+campus, and 1 means that it is in the main campus.
+3.2.11 Geometric Objects
+In the above plots, we use the function geom_point. This specifies a scatter plot. We can specify other types of
+plots using other geom_X functions. For example, geom_smooth creates a smooth curve through a set of points:
+ggplot(data = collegedata, aes (x = AVGFACSAL, y = NPT43_PUB)) + geom_point() + geom_smooth ()
+## 'geom_smooth() using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 6104 rows containing non-finite values ('stat_smooth()').
+## Warning: Removed 6104 rows containing missing values (geom_point()).
+
+30000-
+
+20000-
+NPT43_PUB
+10000-
+
+0-
+10000 20000
+AVGFACSAL
+
+There is a list of geom_X functions at this link:
+https://ggplot2.tidyverse.org/reference/
+Note that every geom_X function takes a mapping input based on the aes function. However, not every aes-
+thetic element works with every geom function. For example, the shape aesthetic works with points but not
+lines. The code below does not work:
+
+ggplot(data = collegedata, aes(x = AVGFACSAL, y = NPT43_PRIV, shape=factor (HIGHDEG))) +
+geom_smooth()
+## 'geom_smooth()' using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 5581 rows containing non-finite values (stat_smooth()).
+## Warning: Computation failed in 'stat_smooth()
+## Caused by error in 'smooth.construct.cr.smooth.spec():
+##! x has insufficient unique values to support 10 knots: reduce k.
+
+3.2.12 Plotting Multiple Curves on the Same Plot
+Many geom functions have a group option that allows plotting multiple lines:
+ggplot(data = collegedata) +
+geom_smooth (mapping = aes (x = AVGFACSAL, y = NPT43_PRIV, group=MAIN))
+## 'geom_smooth()' using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 5581 rows containing non-finite values (stat_smooth()).
+
+30000-
+
+≥ 20000-
+½ 10000-
+
+0-
+
+5000 10000 15000 20000
+AVGFACSAL
+This produces a separate line for the main campus but not for the main campus. If you don't like the CI
+(shaded area, you can remove it by setting the option SE to FALSE.
+3.2.13 Plotting in Layers
+Multiple geom_* functions can be used to create more complex plots. In the plot below, a smoothed curve is
+superimposed over the scatter plot by layering geom functions.
+ggplot(data = collegedata) + geom_point(aes(x = AVGFACSAL, y = NPT43_PUB,
+color=factor (HIGHDEG))) +
+geom_smooth (aes (x = AVGFACSAL, y = NPT43_PUB))
+## geom_smooth()' using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 6104 rows containing non-finite values ('stat_smooth()).
+## Warning: Removed 6104 rows containing missing values ('geom_point()).
+
+30000-
+
+factor(HIGHDEG)
+20000-
+0
+1
+• 2
+• 3
+NPT43_PUB
+100004
+
+0-
+10000 20000
+AVGFACSAL
+Plotting the data in this way brings out the apparent pattern that the cost of attendance actually decreases with
+faculty salary at the highest level of faculty salary. This pattern is more pronounced for private institutions.
+ggplot (data = collegedata) +geom_point(aes (x = AVGFACSAL, y = NPT43_
+PRIV, color=factor (HIGHDEG))) +
+geom_smooth (aes (x = AVGFACSAL, y = NPT43_PRIV))
+## geom_smooth() using method = 'gam' and formula = 'y ~ s (x, bs = "cs")'
+## Warning: Removed 5581 rows containing non-finite values ('stat_smooth()).
+## Warning: Removed 5581 rows containing missing values (geom_point()).
+
+100000-
+
+75000-
+factor(HIGHDEG)
+0
+50000-
+PRIV 1
+• 2
+• 3
+NPT43
+250004
+1502
+0•
+10000 20000
+AVGFACSAL
+
+In both cases, the apparent decreasing pattern is driven by a relatively small number of points. Thus, we
+should approach this with caution. Keeping this in caveat mind, it is worth noting that something quite inter-
+esting has been uncovered: college costs for private institutions do not increase linearly with faculty salaries
+as might be expected. Instead, we see that there is a possibly linear increase for associate degree-level insti-
+tutions but a flat or even decreasing trend for graduate degree institutions.
+Let's investigate this some more. In the plot below, the facet_wrap function is used to make the same plot as
+above but separated by the variable HIGHDEG.
+ggplot(data = collegedata) +geom_point (aes (x = AVGFACSAL, y = NPT43_PRIV,
+color=factor (HIGHDEG))) +
+geom_smooth (aes (x = AVGFACSAL, y = NPT43_PRIV)) + facet_wrap (~HIGHDEG)
+## geom_smooth() using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 5581 rows containing non-finite values (stat_smooth()).
+## Warning: Computation failed in 'stat_smooth()*
+## Caused by error in smooth.construct.cr.smooth.spec() :
+## ! × has insufficient unique values to support 10 knots: reduce k.
+## Warning: Removed 5581 rows containing missing values (geom_point()).
+
+0 2
+100000-
+75000-
+50000-
+25000factor(HIGHDEG)
+0
+0-
+3
+10000 20000 • 1
+100000•
+3
+75000-
+• 4
+50000-
+25000-
+0-
+• 10000 20000 • 10000 20000
+AVGFACSAL
+
+There appears to be an increasing linear trend in the associate degree institutions but a parabolic relationship
+in the bachelor's and graduate degree institutions. That is, institutions with high salaries have lower costs of
+attendance. It is essential to emphasize that these are only apparent patterns. We will need to do formal statis-
+tical tests to verify. However, data visualization has led us to an interesting potential pattern.
+An alternative way to make this plot is shown below. We specify the mapping in the ggplot function, and then
+the geom_point and geom_smooth functions are applied to this mapping. This has the advantage that we
+don't have to specify the mapping in both geom functions.
+ggplot(data = collegedata, aes (× = AVGFACSAL, y = NPT43_PRIV)) +geom_point() +
+geom_smooth ()
+## 'geom_smooth() using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 5581 rows containing non-finite values ('stat_smooth()').
+## Warning: Removed 5581 rows containing missing values (geom_point()).
+
+100000-
+
+75000-
+
+50000-
+
+25000-
+
+0-
+
+10000 20000
+AVGFACSAL
+
+When mappings are placed within a geom function in ggplot2, they are interpreted as local mappings specific
+to that layer. This allows the layer to use these mappings to either enhance or replace the global mappings
+but only for that particular layer. As a result, different aesthetics can be represented across various layers,
+enabling more complex visualizations.
+ggplot(data = collegedata, aes (x = AVGFACSAL, У = NPT43_PRIV)) +
+geom_point (aes (color=factor(HIGHDEG))) + geom_smooth()
+## geom_smooth() using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 5581 rows containing non-finite values ('stat_smooth()').
+## Warning: Removed 5581 rows containing missing values (geom_point()).
+
+100000-
+
+75000-
+factor(HIGHDEG)
+0
+500001
+• 2
+• 3
+250004
+
+0-
+
+10000 20000
+AVGFACSAL
+We can use multiple geom functions to plot different sets of data on the same plot.
+ggplot(data = collegedata) +
+geom_point (mapping = aes (x = AVGFACSAL, y = NPT43_PRIV), color="Yellow") +
+geom_point (mapping = aes (x = AVGFACSAL, y = NPT45_PRIV), color="Green") +
+geom_smooth (mapping = aes(× = AVGFACSAL, y = NPT43_PRIV), color="BLUE") +
+geom_smooth(mapping = aes (× = AVGFACSAL, y = NPT45_PRIV), color="RED") +
+ggtitle("middle income and high income familes") +
+xlab("faculty salaries") +
+ylab("cost of attendance")
+## 'geom_smooth()' using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 5581 rows containing non-finite values ('stat_smooth()').
+## 'geom_smooth()' using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+## Warning: Removed 6132 rows containing non-finite values ('stat_smooth()').
+## Warning: Removed 5581 rows containing missing values (geom_point()).
+## Warning: Removed 6132 rows containing missing values (geom_point()).
+
+middle-income and high-income familes
+100000-
+
+75000-
+
+50000-
+
+25000-
+cost of attendance
+0-
+
+10000 20000
+faculty salaries
+Source: U.S. Department of Education
+The specified line and point colors are evident in the plot, which illustrates the relationship between the
+cost of attendance and faculty salaries for both middle-income ($48,001-$75,000) and high-income fami-
+lies ($110,000+). As expected, the cost of attendance is higher for higher-income families. This is because
+they get less need-based financial aid. An interesting observation is that the decrease in cost of attendance at
+institutions with high faculty salaries does not appear to occur for students from high-income families. This
+raises the speculation that institutions with very high faculty salaries (ranging from $10,000 to over $20,000
+per month are likely prestigious schools, such as Ivy League institutions.
+To verify this, the code below rearranges the rows of the data frame based on faculty salary values. The first
+50 rows are printed while retaining only the first four columns to display the names.
+cd1=collegedata %>% arrange (desc (AVGFACSAL))
+print(cd1[, 1:4], n=50)
+## # A tibble: 7,666 × 4
+## UNITID OPEID OPEID6 INSTNM
+## < dbl> ‹dbl> ‹dbl› ‹chr>
+## 1 416801 2555400 25554 The University of Texas MD Anderson Cancer Center
+## 2 243744 130500 1305 Stanford University
+## 3 193821 278300 2783 New York Law School
+## 4 166027 215500 2155 Harvard University
+## 5 110404 113100 1131 California Institute of Technology
+## 6 195049 280700 2807 Rockefeller University
+## 7 103778 108160 1081 Thunderbird School of Global Management
+## 8 190150 270700 2707 Columbia University in the City of New York
+## 9 144050 177400 1774 University of Chicago
+## 10 130794 142600 1426 Yale University
+## 11 166683 217800 2178 Massachusetts Institute of Technology
+## 12 186131 262700 2627 Princeton University
+## 13 110662 131500 1315 University of California-Los Angeles
+## 14 215062 337800 3378 University of Pennsylvania
+
+## 15 436827 141705 1417 University of Connecticut-Avery Point
+## 16 436836 141702 1417 University of Connecticut-Stamford
+## 17 110635 131200 1312 University of California-Berkeley
+## 18 147767 173900 1739 Northwestern University
+## 19 164580 212100 2121 Babson College
+## 20 198419 292000 2920 Duke University
+## 21 445054 4169500 41695 Toyota Technological Institute at Chicago
+## 22 227757 360400 3604 Rice University
+## 23 481535 4220600 42206 Sanford Burnham Prebys Medical Discovery Institute
+## 24 182670 257300 2573 Dartmouth College
+## 25 190682 3191300 31913 CUNY School of Law
+## 26 217156 340100 3401 Brown University
+## 27 146241 169800 1698 The John Marshall Law School
+## 28 110705 132000 1320 University of California-Santa Barbara
+## 29 190415 271100 2711 Cornell University
+## 30 228194 497700 4977 South Texas College of Law Houston
+## 31 164924 212800 2128 Boston College
+## 32 212018 332922 3329 Pennsylvania State University-Dickinson Law
+## 33 123970 129500 1295 Southwestern Law School
+## 34 110680 131700 1317 University of California-San Diego
+## 35 179867 252000 2520 Washington University in St Louis
+## 36 131496 144500 1445 Georgetown University
+## 37 217165 340200 3402 Bryant University
+## 38 193900 278500 2785 New York University
+## 39 436818 141704 1417 University of Connecticut-Waterbury Campus
+## 40 110653 131400 1314 University of California-Irvine
+## 41 190576 476500 4765 CUNY Graduate School and University Center
+## 42 126049 1085400 10854 Thomas Jefferson School of Law
+## 43 112251 116900 1169 Claremont Graduate University
+## 44 152080 184000 1840 University of Notre Dame
+## 45 175281 239100 2391 Mitchell Hamline School of Law
+## 46 123961 132800 1328 University of Southern California
+## 47 189501 267700 2677 Brooklyn Law School
+## 48 221999 353500 3535 Vanderbilt University
+## 49 131469 144400 1444 George Washington University
+## 50 451130 3939300 39393 Wolford College
+## # i 7,616 more rows
+
+As suspected, these are mostly high-prestige institutions. We see then that the cost of attendance for students
+from middle-income families is lower for high-prestige institutions.
+Let's look at the situation for families with lower incomes.
+
+ggplot (data = collegedata) +
+geom_pointmapping = aes (x = AVGFACSAL, y = NPT42_PRIV, color=factor(HIGHDEG))) +
+geom_smooth(mapping = aes (x = AVGFACSAL, y = NPT42_PRIV)) +
+ggtitle("low income families ($30k-$48k") +
+xlab"faculty salaries") + ylab("cost of attendance")
+## geom_smooth()' using method = 'gam' and formula = 'y ~ s (x, bs = "cs")'
+## Warning: Removed 5472 rows containing non-finite values ('stat_smooth()).
+## Warning: Removed 5472 rows containing missing values (geom_point()).
+
+low-income families ($30k-$48k)
+
+75000-
+factor(HIGHDEG)
+50000-
+
+2
+of attendance 1
+3
+25000-
+4
+
+0-
+
+0 10000 20000
+faculty salaries
+
+The pattern seems stronger in this case. This leads me to postulate an explanation: high-prestige institutions
+care a lot about having a diverse student body. These institutions also have the resources to give financial aid
+to lower-income families in order to increase their diversity.
+This is only speculation. We would need much stronger evidence to confirm its accuracy. However, it effec-
+tively demonstrates the power of data visualization. An interesting finding emerged by plotting the data
+appropriately, initially intended for a potentially engaging class illustration.
+Note: the plots above lack a legend for the various lines. Unfortunately, creating a plot with multiple lines
+from different datasets that includes a legend is not entirely straightforward. Some data manipulation of the
+data frame is necessary to do this.
+3.2.14 Statistical Transformations
+Next, let's take a look at a bar chart. Bar charts seem simple, but they are interesting because they reveal
+something subtle about plots. Consider a basic bar chart, as drawn with geom_bar(). We will return to the
+gun data for this. The following chart displays the total number of deaths in the guns dataset, grouped by
+intent.
+
+ggplot(data = gun_data) +
+geom_bar (mapping = aes (x = intent))
+
+60000-
+
+40000-
+count
+20000-
+
+0-
+Accidental Homicide Suicide Undetermined NA
+intent
+On the x-axis, the chart displays intent. On the y-axis, it displays count, but count is not a variable in gun
+data! Where does count come from? Many graphs, such as scatter plots, plot the raw values of the dataset.
+Other graphs, such as bar charts, calculate new values to plot.
+• Bar charts, histograms, and frequency polygons bin your data and then plot bin counts, the number
+of points that fall in each bin.
+• Smoother fit a model to your data and then plot predictions from the model.
+• Boxplots compute a robust summary of the distribution and then display a specially formatted box.
+The algorithm used to calculate new values for a graph is called a stat, short for statistical transformation. The
+figure below describes how this process works with geom_bard.
+1. geom_bar () begins with 2. geom_bar () transforms 3. geom_bar () uses the transformed data to build the
+the diamonds dataset the data with the "count" plot. cut is mapped to the x axis, count is mapped
+stat, which returns a data to the y axis.
+set of cut values and
+counts.
+20000-
+
+15000
+0.23 Ideal 61.5 55 326 3.95 3.90 2.43
+0.21 Premium 2.31 Good
+1023 Good Very Good
+ร้ 10000-
+VS2 425 203
+Good 2.75
+5000-
+
+0-
+Fair Good Very Good Premium Ideal
+
+The stat used by a geom can be identified by examining the default value of the stat argument. For example,
+?geom_bar shows that the default value for stat is "count," which means that geom_bar() uses stat_
+count). Documentation for stat_count) is available on the same page as geom_bar), where a section
+titled "Computed variables" outlines how it computes two new variables: count and prop.
+Another interesting thing that we can do here is use the fill aesthetic to map the bars to another variable. Let's
+try to map the variable place.
+
+ggplot (data = gun_data) +
+geom_bar (mapping = aes (x = intent, fill= place))
+
+60000-
+place
+Farm
+Home
+Industrial/construction
+40000-
+Other specified
+Other unspecified
+Residential institution
+School/instiution
+20000Sports
+Street
+Trade/service area
+NA
+0-
+Accidental Homicide Suicide Undetérmined NA
+intent
+
+3.2.15 Coordinate Systems
+This section is also mostly straight from the book. Coordinate systems are probably the most complicated
+part of ggplot2. The default coordinate system is the Cartesian coordinate system, where the x and y positions
+act independently to determine the location of each point. There are a number of other coordinate systems
+that are occasionally helpful.
+• coord_flip switches the x and y axes. This is useful (e.g.,), if you want horizontal boxplots.
+It's also useful for long labels: it's hard to get them to fit without overlapping on the x-axis.
+ggplot(data = gun_data, mapping = aes (x = intent , y = age)) +
+geom _boxplot ()
+## Warning: Removed 18 rows containing non-finite values ('stat_boxplot()).
+
+90-
+
+60-
+
+30-
+
+0-
+Accidental Homicide Suicide Undetermined NA
+intent
+
+ggplot(data = gun_data, mapping = aes (x = intent, y = age)) +
+geom_boxplot () +
+coord_flip ()
+## Warning: Removed 18 rows containing non-finite values ('stat_boxplot()').
+
+NA-
+
+Undetermined-
+
+Suicide-
+
+Homicide•
+
+Accidental-
+30 8-
+age
+
+
+3.2.16 The Layered Grammar of Graphics
+In the previous sections, you learned much more than how to make scatterplots, bar charts, and boxplots. You
+learned a foundation that you can use to make any type of plot with ggplot2. To see this, let's add position
+adjustments, stats, coordinate systems, and faceting to our code template:
+ggplot (data = ‹DATA>) +
+‹ GEOM_FUNCTION>(
+mapping = aes (‹MAPPINGS>),
+stat = ‹STAT>,
+position = ‹POSITION>
+) +
+‹COORDINATE_FUNCTION> +
+< FACET_FUNCTION>
+
+Our new template takes seven parameters, the bracketed words that appear in the template. In practice, you
+rarely need to supply all seven parameters to make a graph because ggplot2 will provide useful defaults for
+everything except the data, the mappings, and the geom function.
+The seven parameters in the template compose the grammar of graphics, a formal system for building plots.
+The grammar of graphics is based on the insight that you can uniquely describe any plot as a combination of
+a dataset, a geom, a set of mappings, a stat, a position adjustment, a coordinate system, and a faceting scheme.
+To see how this works, consider how you could build a basic plot from scratch: you could start with a dataset
+and then transform it into the information that you want to display (with a stat).
+1. Begin with the diamonds 2. Compute counts for each cut
+dataset value with stat_count ().
+
+carat cut color clarity depth table price x cut count prop
+0.23 Ideal E SI2 61.5 55 326 3.95 3.98 2.43 Fair 1610 1
+0.21 Premium E SI1 59.8 61 326 3.89 3.84 2.31 Good 4906 1
+stat_counto
+Very Good 12082
+0.29 Premium 4.23 2.63 Premium | 13791 1
+4.34 4.35 2.75 Ideal 21551 1
+... ... ... ... ... ... ...
+
+Next, you could choose a geometric object to represent each observation in the transformed data. You could
+then use the aesthetic properties of the geoms to represent variables in the data. You would map the values of
+each variable to the levels of an aesthetic.
+
+3. Represent each observation
+with a bar.
+4. Map the fill of each bar to
+the .. count.. variable.
+
+carat cut color clarity depth table price cut count prop
+0.23 Ideal E SI2 61.5 55 326 3.95 3.98 2.43 Fair 1610
+0.21 Premium E SI1 59.8 61 326 3.89 3.84 2.31 Good 4906
+stat_counti
+0.23 Good E VS1 56.9 65 327 4.05 4.07 2.31 Very Good 12082
+0.29 Premium VS2 62.4 58 334 4.20 4.23 2.63 Premium 13791
+0.31 Good J SI2 63.3 58 335 4.34 4.35 2.75 Ideal 21551
+
+You'd then select a coordinate system to place the geoms into. You'd use the location of the objects (which
+is itself an aesthetic property) to display the values of the x and y variables. At that point, you would have
+a complete graph, but you could further adjust the positions of the geoms within the coordinate system (a
+position adjustment) or split the graph into subplots (faceting). You could also extend the plot by adding one
+or more additional layers, where each additional layer uses a dataset, a geom, a set of mappings, a stat, and
+a position adjustment.
+5. Place geoms in a cartesian 6. Map the y values to .. count..
+coordinate system. and the x values to cut.
+20000-
+
+15000-
+carat cut color clarity depth table price cut count prop
+0.23 Ideal SI2 61.5 55 326 3.95 3.982.43 Fair 1610
+0.21 Premium SI1 59.8 61 326 3.89 3.84 2.31 Good 4906
+stat_counto
+0.23 Good VS1 56.9 65 327 4.05 2.31 Very Good 12082
+8010000-
+0.29 Premium VS2 62.4 58 334 4.20 4.23 2.63 Premium 13791
+UNST Good SI2 63.3 58 335 4.34 Ideal 21551
+5000-
+
+Fair Good Very Good Premium Ideal
+cut
+
+You could use this method to build any plot that you imagine. In other words, you can use the code template
+that you've learned in this chapter to build hundreds of thousands of unique plots.
+3.2.17 Two-Way Frequency Distribution With Stacked Bars
+Here, we consider two categorical variables, and we want to know how these two variables are related.
+library (MASS)
+##
+## Attaching package: 'MASS'
+## The following object is masked from 'package:dplyr':
+##
+## select
+ggplot (Cars93, aes (x=Man. trans.avail, fill=Type)) +geom_bar () +
+ggtitle("Joint freq dist'n of car type by Man trans" , subtitle="Stacked bars")
+
+Joint freq dist'n of car type by Man trans
+Stacked bars
+60-
+
+Type
+40-
+Compact
+Large
+count Midsize
+Small
+20Sporty
+Van
+
+0-
+Yes
+Man.trans.avail
+
+3.2.18 Two-Way Frequency Distribution With Clustered Bars
+ggplot (Cars93, aes (x=Man.trans.avail, fill=Type))+geom_bar (position="dodge") +
+ggtitle("Joint freq dist'n of car type by Man trans", subtitle="Clustered bars")
+
+Joint freq dist'n of car type by Man trans
+Clustered bars
+20-
+
+Type
+15-
+Compact
+Large
+10-
+count Midsize
+Small
+Sporty
+5Van
+
+0-
+Yes
+Man.trans.avail
+
+3.2.19 Histograms: Single Quantitative Variable
+ggplot (Cars93, aes (x=Price)) +geom_histogram ()
+## 'stat_bin() using 'bins = 30'. Pick better value with 'binwidth'.
+
+12.5-
+
+10.0-
+
+7.5-
+
+5.0-
+
+2.5-
+
+0.0-
+20 -8
+Price
+
+Additional arguments modify the way the bars look.
+ggplot(Cars93, aes(x=Price))+geom_histogram(binwidth=5, color = "black", fill = "white")
+
+25-
+
+20-
+
+15-
+funos
+10-
+
+5-
+
+0-
+20
+Price
+
+With another function, labs), you modify the labels for the axes and supply a title for the graph.
+ggplot (Cars93, aes (x=Price))+geom_histogram (binwidth=5, color = "black"
+labs (× = "Price (× $1000)", y="Frequency"
+'title="Prices of 93 Models of 1993 Car White"' +
+Prices of 93 Models of 1993 Cars
+
+20-
+
+qu
+Fe10-
+5-
+
+0-
+20 60
+Price (x $1000)
+
+3.2.20 Recall the Cigarette Data From Chapter 2
+cigData=read.table("cigarettes.dat.txt" , col.names=c("Brand" ' "Tar", "Nicotine", "Weight", "CO"),
+row.names=1)
+head (cigData)
+Tar Nicotine Weight
+0.86 0.9853 13.6
+Benson&Hedges 16.0 1.06 1.0938 16.6
+BullDurham 2.03 1.1650 23.5
+## CamelLights 0.67 0.9280 10.2
+0.40 0.9462 5.4
+## Chesterfield 1.04 0.8885 15.0
+
+3.2.21 A Histogram of Tar Content
+ggplot(cigData, aes (x=Tar))+geom_histogram(binwidth = 5, color="black", fill="blue") +
+labs (× = "Tar (mg)",title="Histogram of tar content in 25 brands of cigarette")
+
+Histogram of tar content in 25 brands of cigarette
+12.5-
+
+10.0-
+
+7.5-
+count
+5.0-
+
+2.5-
+
+0.0-
+10
+Tar (mg)
+Now, use a different choice of bins and switch to a probability density scale (the area of each bar is equal to
+the relative frequency within that bin).
+ggplot (cigData, aes (x=Tar, y=. . density. .))+
+geom_histogram(breaks=seq(0,32,4), color="black", fill="blue") +
+labs (x = "Tar (mg)",title="Histogram of tar content in 25 brands of cigarette")
+## Warning: The dot-dot notation (..density..') was deprecated in ggplot2 3.4.0.
+## i Please use 'after_stat(density) instead.
+## This warning is displayed once every 8 hours.
+## Call 'lifecycle::last_lifecycle_warnings()' to see where this warning was
+## generated.
+
+Histogram of tar content in 25 brands of cigarette
+
+0.09-
+
+10.06-
+ns
+de
+0.03-
+
+0.00-
+20 30
+Tar (mg)
+
+3.2.22 Quantile-Quantile Plot
+In a quantile-quantile (Q-Q) plot, the quantiles of one distribution are plotted against those of another distribution.
+df=data.frame(normdat = rnorm(500))
+ggplot (df, aes (sample=normdat))+stat_99() + stat_99_line()+ ggtitle("normal")
+
+normal
+
+2-
+
+= 0-
+
+2
+X
+
+tdat5 = rt(500, df=5)
+df1=data.frame(tdat5=rt(500, df=5))
+ggplot (df1, aes (sample = tdat5))+stat_99() + stat_q9_line()+
+ggtitle("t-distn with 5 df")
+
+t-distn with 5 df
+
+5-
+
+0-
+
+-5-
+-2
+
+3.2.23 Shapiro-Wilk Test for Normality
+The null hypothesis for this test:
+Ho: parent distribution is normal
+HA: the parent distribution is not normal
+Example 2. Consider a built-in dataset in R named ToothGrowth based on the study to examine the effect of
+vitamin C on tooth growth in Guinea pigs. This dataset contains 60 observations on three variables.
+• len—Tooth length
+• supp—Supplement type (VC or OJ)
+• dose-Dose in milligrams/day
+Write an R code to draw Q-Q plot for the variable len, and test the normality of the len variable using the
+Shapiro-Wilk test.
+ggplot(ToothGrowth, aes (sample=len))+stat_99() + stat_99_line()
+
+40-
+
+•
+30..•
+> 20-
+
+10-
+•
+0-
+- 2 2
+
+shapiro.test(ToothGrowth$len)
+##
+## Shapiro-Wilk normality test
+##
+## data: ToothGrowth$len
+## W = 0.96743, p-value = 0.1091
+
+From the output, the p-value > .05, implying that the distribution of the data is not significantly different from
+a normal distribution. In other words, we can assume the normality.
+
+Exercises
+1. Take your plots from Example 1. (1) Add axis labels and a title. (2) Specify your own colors for the
+variable HIGHDEG.
+2. Modify your previous plot by adding a line that passes through all the points.
+3. (a) Make a scatter plot of in-state tuition versus net cost of attendance for family income of $48,001
+to $75,000 for public and private institutions.
+(b) Add a curve to the plots using the smooth function.
+(c) Make a plot that includes the above plus the net cost of attendance for the highest income range.
+Give points and lines different colors.
+4. Consider the Cars93 dataset from the MASS package and answer the following questions:
+(a) Are the weight of the cars and the city miles per gallon related? Draw a suitable graph to answer
+the question.
+(b) Are the majority of cars in your Cars93 dataset USA-made or non-USA-made? Draw a suitable
+graph to answer this question. Add the title of the graph as.
+(c) What type of graph should be used to investigate if the U-turn space is related to the origin of the
+cars? Draw a suitable graph. Add a title as U Turn Space versus Origin.
+(d) What type of graph should be used to describe the distribution of car type? Draw a suitable graph.
+Add the title of the graph as Frequency Distribution of Car Type.
+5. Consider the Cars93 dataset from the MASS package. Write an R code to draw a Q-l plot for the
+variable MPG.city and test the normality of the variable MPG.city variable using the Shapiro-Wilk
+test.
+6. (a) Write an R code to import iris.csv dataset in R as a tibble using the suitable function and call it
+irisdata. What type of graph can be used to describe the relationship between sepal length and
+sepal width of the irisdata? Write an R code to draw a suitable graph and identify the points in the
+graph based on the different species of flowers. Modify the legend by giving the name Species
+and choosing the colors red, blue, and green. Furthermore, write an R code to create subplots
+based on the species of flowers to examine the relationship between sepal length and sepal width.
+Add the levels of the horizontal axis as Sepal Length, the vertical axis as Sepal Width, and the
+graph title as Sepal Length versus Sepal Width of flowers for both graphs.
+(b) Create a suitable graph to compare the distribution of sepal length across the different species in
+the dataset. Add a suitable title, x-axis, and y-axis levels.
+(c) Create an appropriate graph to show the number of instances of each species in the dataset.
+(d) Create an appropriate graph to determine if the distribution of sepal length is approximately
+normal.
+(e) Create a new variable for the total petal length grouped by species and store it as total_sepal_
+length. Create a suitable graph to show the total petal length for each species. Add a title as Total
+Petal Length for Each Species, X-axis as Species, and y-axis as Total Petal Length.
+
+7. How much are medical lawsuits worth?
+Consider the Medical Malpractice data.csv (Smith, 2022). This contains information on 118 suc-
+cessful medical lawsuits, with the following variables:
+Amount: Payment amount awarded to patient ($)
+Severity: The severity rating of damage to the patient, from 1 (emotional distress) to 9 (death)
+Age: Patient age (years)
+Attorney: Whether the patient was represented by a public or private attorney
+Marital status: Marital status of the patient
+Specialty: Specialty of the physician involved in the lawsuit
+Insurance: Type of medical insurance carried by the patient
+Gender: Patient gender.
+(a) Import this data into R using a suitable function and store it as df. How does the payout amount
+vary across different attorneys? Make a suitable graph and compare the payout amount.
+(b) What are the most common specialties of physicians involved in medical malpractice lawsuits?
+Make a suitable graph to find the most common specialties of physicians.
+(c) What is the distribution of patient ages involved in medical malpractice lawsuits? Create a suita-
+ble plot to visualize the age distribution.
+(d) Is there a relationship between the severity of damage to the patient and the payment amount
+awarded? Create a suitable plot with severity on the x-axis and payment amount on the y-axis.
+(e) Suppose you want to assess whether the distribution of the 'Amount' variable in the medical
+malpractice dataset is approximately normal. Write an R code to assess the normality using a
+quantile-quantile plot and Shapiro-Wilk test.
+8. Consider the dataset product_sales_data.csv. This dataset provides information about a retail com-
+pany that sells three types of products: Product A, Product B, and Product C. The company tracks
+monthly sales for these products over a period of 100 months. Each product represents a different
+category:
+• Product A: A high-end electronic gadget that experiences steady demand, with occasional spikes
+due to promotional campaigns and product upgrades.
+• Product B: A mid-range household appliance that is a steady performer but occasionally faces
+fluctuating sales due to market competition and seasonal demand.
+• Product C: A budget-friendly, everyday-use item that has a growing consumer base, experiencing
+slower but more consistent growth in sales over time.
+What type of graph is suitable to show the sales trends of Product A, Product B, and Product C over
+time? Write an R code to create a suitable graph and make a comment based on this graph.
+
+References
+Casselman, B., Conlen, M., & Fischer-Baum, R. (2024). Gun deaths in America [Data Set]. FiveThirtyEight.
+https://fivethirtyeight.com/features/gun-deaths/
+Smith, M. (2022). Medical malpractice data [Data Set]. JMP. https://www.jmp.com/content/dam/jmp/
+documents/en/academic/case-study-library/case-study-library-17/pdf/jmp001-medical-malpractice.pdf
+The CollegeScorecard data description provides detailed information about the dataset and its sources.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

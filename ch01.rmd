@@ -1,0 +1,1256 @@
+---
+title: "Data Types and Structures in R"
+author: "Ryan Hammang"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## 1.1 Introduction
+
+Understanding data types and data structures is essential for data analysis and programming in R. Different
+data types determine which functions and operations can be applied to an object, while data structures define
+how the data is organized. In this chapter, we will explore the fundamental data types in R and introduce the
+various data structures used to store and manipulate data.
+
+## 1.2 Data Types in R
+
+R provides five basic or "atomic" classes of objects: character, numeric, integer, complex, and logical. Each
+data type serves specific purposes and comes with unique properties that influence how data is stored and
+processea.
+
+### 1.2.1 Character
+Character data types represent text and string values in R. They are created using either double quotes (" ")
+or single quotes (''). Examples: "A," "Statistics," "Chicago," "New York"; or you can also use single quotes.
+
+1.2.2 Numeric (Real Numbers)
+
+Numeric data types in R can store both integer and floating-point numbers, commonly known as "double."
+This is the default data type when working with numbers. Examples: 42, 3.14, 10.5.
+
+### 1.2.3 Integer
+
+To explicitly create integer values in R, an L is appended to the number. Examples: 1L, 2L, 42L.
+
+### 1.2.4 Complex
+
+The complex data type in R is used to represent complex numbers, which have both a real part and an imaginary part. Example: 3 + 4i.
+
+### 1.2.5 Logical
+Logical data type in R is used to represent TRUE or FALSE values. You can also use T and F, but this is not
+recommended. NA is also considered logical. NA stands for "not available," that is, a missing value. Logical
+values can be created directly, as the result of comparisons, or through logical operations.
+
+### 1.2.6 Checking Data Types
+R offers functions to identify data types: typeof() returns the type of an object. To check whether an object
+is a specific type, you can use functions such as is character, is.double, is.matrix), is.data.frame(,
+is.factor(), is.integer(), is.logicalO), or, more generally, is.atomic().
+NB: The function is.numeric() is a general test for whether a vector contains numbers, rather than a specific
+test for double vectors (commonly referred to as numeric). It also returns TRUE for integers.
+```{r}
+int = c (4L, 7L, 20L)
+typeof (int)
+
+is.integer (int)
+is.double (int)
+is.numeric (int)
+num = c (1, 2.5, 4.5, 8)
+typeof(num)
+is.integer(num)
+is.double(num)
+is.numeric(num)
+```
+
+
+### 1.3 Type Conversion (Coercion)
+
+R allows converting from one data type to another using coercion functions like `as.character()`, `as.numeric()`, `as.logical()`, and so on. When combining different types, they are coerced into a single type, following the order: character, double, integer, and logical.
+- The ordering is roughly logical < integer < numeric ‹ complex < character < list.
+
+```{r}
+c (TRUE, 7L)
+c (TRUE, FALSE, 4L, 8)
+c (TRUE, FALSE, 5L, 9, 3+4i)
+c (TRUE, FALSE, 5L, 9, 3+4i, "A")
+as.numeric(c(FALSE, FALSE, TRUE))
+```
+`TRUE` becomes `1` and `FALSE` becomes `0`.
+You can manually convert a vector to another type using coercion functions such as `as.character()`, `as.double()`, `as.integer()`, `as.logical()`, `as.matrix()`, `as.data.frame()`, and `as.factor()`.
+
+```{r}
+vec = 1:6
+vec
+class (vec)
+as.numeric (vec)
+as.logical(vec)
+as.character (vec)
+```
+## 1.3.1 Handling Nonsensical Conversions
+Be aware that data type conversion is not always possible. For instance, attempting nonsensical coercion can result in NAs. For example, converting the character "Bulldog" to numeric results in `NA`.
+
+```{r}
+as.numeric("Bulldog")
+c("'Chicago", "Atlanta", "New York")
+as.numeric(c("Chicago", "Atlanta", "New York"))
+```
+
+## 1.4 String Manipulation
+
+In R, strings are represented as character vectors, and there are various methods to combine or manipulate strings.
+
+1.4.1 Concatenating Strings
+• Use `paste()` function to concatenate strings together. The arguments are by default separated in the result by a single blank character, but this can be changed by the named parameter, `sep=string`, which changes it to string, possibly empty.
+```{r}
+paste ("Georgia", "Bulldog")
+```
+
+<!-- 1.4.2 String Interpolation -->
+<!-- • Use paste() with the collapse argument or sprintf for formatted string interpolation. -->
+<!-- age = 30 -->
+<!-- sentence = sprintf("My age is %d years old.", age) -->
+<!-- sentence -->
+<!-- ## [1] "My age is 30 years old." -->
+<!-- x=2 -->
+<!-- paste("the value of x is", x) -->
+<!-- ## [1] "the value of x is 2" -->
+<!-- colors = c("red", "yellow", "blue") -->
+<!-- paste('x", 1:10, sep="'") -->
+<!-- ## [1] "x1" "x2" "x3" "x4" "x5" "х6" "X7" "X8" "x9" "x10" -->
+<!-- paste('x", 1:3, sep="M") -->
+<!-- ## [1] "×M1" "xM2" "xM3" -->
+<!-- paste("several ", colors, "s", sep = "") -->
+<!-- ## [1] "several reds" "several yellows" "several blues" -->
+<!-- paste("I like", colors, collapse = ",") -->
+<!-- ## [1] "I like red,I like yellow,I like blue" -->
+
+<!-- 1.4.3 String Extraction -->
+<!-- The substr() function extracts substrings in a character vector. -->
+<!-- text = "Georgia, Bulldog!" -->
+<!-- substr(text, start = 1, stop = 7) -->
+<!-- ## [1] "Georgia" -->
+
+<!-- 1.5 Logical Operators -->
+<!-- Logical operators in R are used to perform element-wise comparisons and combine logical values. These -->
+<!-- operators are fundamental for control flow and conditional statements. -->
+<!-- • < less than -->
+<!-- <= less than or equal to -->
+<!-- > greater than -->
+<!-- >= greater than or equal to -->
+<!-- • == equal -->
+<!-- != not equal -->
+<!-- & means and -->
+<!-- • means or -->
+<!-- 5==5 -->
+<!-- ## [1] TRUE -->
+<!-- 6==6 -->
+<!-- ## [1] TRUE -->
+<!-- 6 !=5 -->
+<!-- ## [1] TRUE -->
+<!-- 7 < = 9 & 5 < = 8 -->
+<!-- ## [1] TRUE -->
+<!-- 5 == 51 == 2 -->
+<!-- ## [1] TRUE -->
+<!-- 1 › 11 > 2 & 3 == 3 -->
+<!-- ## [1] FALSE -->
+<!-- 4 > 4 & 5 > 7 & 2 > 1 -->
+<!-- ## [1] FALSE -->
+
+<!-- 1.6 Data Structures in R -->
+<!-- R provides a variety of data structures for storing and manipulating data. Each data structure is designed for -->
+<!-- specific types of tasks and operations. Understanding these data structures is essential for effective data anal- -->
+<!-- ysis and programming in R. A data structure can be homogeneous, where all elements are of the same data -->
+<!-- type, or heterogeneous, where elements can be of different data types. -->
+<!-- Data Structures in R by Dimensions and Homogeneity -->
+<!-- Dimension Homogeneous Heterogeneous -->
+<!-- 1 Vector List -->
+<!-- 2 Matrix Data Frame -->
+<!-- 3+ Array -->
+<!-- Source: Dalpiaz (2020) -->
+<!-- 1.6.1 Vectors -->
+<!-- Vectors are the most basic data structure in R, and they can hold elements of only one type (e.g., numeric, -->
+<!-- character, logical). -->
+<!-- Here, we introduce four functions c, :, seq, and rep, which are used to create vectors in different scenarios. -->
+
+<!-- 1. Using cl -->
+<!-- The cl) function (short for "combine" or "concatenate") is used to create vectors by combining multiple val- -->
+<!-- ues. As the name implies, it combines a list of elements separated by commas. -->
+<!-- # Creating a numeric vector -->
+<!-- C (1, 2, 3, 4, 5) -->
+<!-- ## [1] 1 2 3 4 5 -->
+<!-- # Creating a character vector -->
+<!-- c("apple", "banana", "cherry") -->
+<!-- ## [1] "apple" "banana" "cherry" -->
+<!-- # Creating a Logical vector -->
+<!-- c(TRUE, FALSE, TRUE) -->
+<!-- ## [1] TRUE FALSE TRUE -->
+
+<!-- 2. Using : (colon operator) -->
+<!-- The colon operator : is used to create a sequence of numbers with a difference of 1 between consecutive -->
+<!-- numbers. All you do is specify the first and last values separated by a colon. -->
+<!-- # Creating a sequence from 10 to 20 -->
+<!-- 10:20 -->
+<!-- ## [1] 10 11 12 13 14 15 16 17 18 19 20 -->
+<!-- # Creating a sequence from 20 to 10 -->
+<!-- 20:10 -->
+<!-- ## [1] 20 19 18 17 16 15 14 13 12 11 10 -->
+
+<!-- 3. Using seq( function -->
+<!-- The seq( function provides more control over the creation of sequences, allowing specification of the incre- -->
+<!-- ment (step size), length, and other parameters. There are various forms of this, of which the simplest has three -->
+<!-- arguments: from, to, and by (the initial value, the final value, and the increment). -->
+<!-- seq(from=1.5, to=4.2, by=0.1) -->
+<!-- ## [1] 1.5 1.6 1.7 1.8 1.9 2.0 2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8 2.9 3.0 3.1 3.2 3.3 -->
+<!-- ## [20] 3.4 3.5 3.6 3.7 3.8 3.9 4.0 4.1 4.2 -->
+
+<!-- If the initial value is larger than the final value, the increment should be negative, like this: -->
+<!-- seq(from=6, to=4, by=-0.2) -->
+<!-- ## [1] 6.0 5.8 5.6 5.4 5.2 5.0 4.8 4.6 4.4 4.2 4.0 -->
+<!-- seq(from=0,to=1.5,by=0.2) ##Note that seq stops before it gets to the second argument (1.5). -->
+<!-- ## [1] 0.0 0.2 0.4 0.6 0.8 1.0 1.2 1.4 -->
+
+<!-- Often, you need to generate a sequence that matches the length of an existing vector. Instead of calculating -->
+<!-- the increment needed to go from the initial to the final value to create a vector of the exact length, R offers -->
+<!-- the along and length options. For example, suppose we have the following vector of temperatures (in degrees -->
+<!-- Celsius): -->
+
+<!-- temperatures = c(22, 25, 28, 30, 29, 26, 24) -->
+
+<!-- Let's create a sequence that starts at 0.5 in steps of 0.1, with a length matching the number of elements in the -->
+<!-- temperatures vector. -->
+
+<!-- seq(from = 0.5, by = 0.1, length = length(temperatures)) -->
+<!-- ## [1] 0.5 0.6 0.7 0.8 0.9 1.0 1.1 -->
+
+<!-- Alternatively, using the along argument simplifies the process by directly matching the length of vector tem- -->
+<!-- peratures, eliminating the need to manually determine its size. -->
+<!-- seq(from = 0.5, by = 0.1, along=temperatures) -->
+<!-- ## [1] 0.5 0.6 0.7 0.8 0.9 1.0 1.1 -->
+
+<!-- 4. Using rep() -->
+<!-- The rep() function is used to create vectors by repeating values. -->
+<!-- rep (6, times=5) -->
+<!-- ## [1] 6 6 6 6 6 -->
+<!-- rep ("D", times=6) -->
+<!-- ## [1] "D" "D" "D" "D" "D" "D" -->
+<!-- rep (1:4, 2) -->
+<!-- ## [1] 1 2 3 4 1 2 3 4 -->
+<!-- rep (1:4, each = 2) ## each element repeated 2 times -->
+<!-- ## [1] 1 1 2 2 3 3 4 4 -->
+<!-- rep(1:4, each = 2, times = 3) ## each element repeated 2 times and the whole series repeated -->
+<!-- 3 times -->
+<!-- ##[1]112233441122334411223344 -->
+<!-- rep (1:4, c (4,1,4, 2)) -->
+<!-- ##[1]11112333344 -->
+<!-- rep(c("cat", "dog", "gerbil", "goldfish", "rat"), c (2,3, 2, 1, 3)) -->
+<!-- ## [1] "cat" "cat" "dog" "dog" "dog" "gerbil" -->
+<!-- ## [7] "gerbil" "goldfish" "rat" "rat" "rat" -->
+
+
+<!-- Vectors must have elements that are all of the same data type. Mixing different data types within a vector -->
+<!-- results in coercion, where elements are converted to a common data type. For instance, -->
+<!-- c(10, "Heidi", 4L, TRUE) -->
+<!-- ## [1] "10" "Heidi" "4" "TRUE" -->
+<!-- mixmode. 1=c (10, "Heidi", NA, TRUE) -->
+<!-- mixmode.1 ## each non-NA element has been coerced to mode character -->
+<!-- ## [1] "10" "Heidi" NA "TRUE" -->
+<!-- mode (mixmode.1) -->
+<!-- ## [1] "character" -->
+<!-- mixmode.2=c (10, NA, TRUE) -->
+<!-- mixmode.2 ## each non-NA element has been coerced to mode numeric -->
+<!-- ## [1] 10 NA 1 -->
+<!-- mode (mixmode.2) -->
+<!-- ## [1] "numeric" -->
+
+<!-- 1.6.1.1 Subsets of Vectors -->
+<!-- Subsetting vectors in R allows you to extract specific elements or segments based on indices or logical con- -->
+<!-- ditions. There are two common ways to extract subsets of vectors. -->
+<!-- 1. Subsetting by indices -->
+<!-- x = c(10, 20, 30, 40, 50) -->
+<!-- x[1] ##extract the 1st element -->
+<!-- ## [1] 10 -->
+<!-- x[3] ##extract the 3rd element -->
+<!-- ## [1] 30 -->
+<!-- x[c(2,4)] ##extract the 2nd and 4th elements -->
+<!-- ## [1] 20 40 -->
+<!-- x[- 2] ## omit the 2nd element -->
+<!-- ## [1] 10 30 40 50 -->
+<!-- x[-c(2,3)] ## omit the 2nd and the 3rd elements -->
+<!-- ## [1] 10 40 50 -->
+
+<!-- 2. Subsetting by logical conditions -->
+<!-- grades = c(85, 92, 78, 65, 95) -->
+<!-- grades > 80 -->
+<!-- ## [1] TRUE TRUE FALSE FALSE TRUE -->
+
+<!-- grades [grades ›80] -->
+<!-- ## [1] 85 92 95 -->
+<!-- grades!=92 -->
+<!-- ## [1] TRUE FALSE TRUE TRUE TRUE -->
+<!-- grades [grades!=92] -->
+<!-- ## [1] 85 78 65 95 -->
+<!-- sum (grades> 78) -->
+<!-- ## [1] 3 -->
+
+<!-- Here we see that using the sum function on a vector of logical TRUE and FALSE values that is the result -->
+<!-- of X>3 results in a numeric result. R is first automatically coercing the logical to numeric where TRUE is 1 -->
+<!-- and FALSE is 0. -->
+<!-- 1.6.1.2 Using which() With Logical Conditions -->
+<!-- The which() function can be used to return indices of elements that satisfy a logical condition, which can then -->
+<!-- be used for subsetting. -->
+<!-- grades = c(85, 92, 78, 65, 95) -->
+<!-- which (grades>80) -->
+<!-- ## [1] 125 -->
+<!-- grades [which (grades>80)] -->
+<!-- ## [1] 85 92 95 -->
+<!-- max (grades) -->
+<!-- ## [1] 95 -->
+<!-- which(grades==max(grades)) -->
+<!-- ## [1] 5 -->
+<!-- ##OR -->
+<!-- which.max(grades) -->
+<!-- ## [1] 5 -->
+
+<!-- 1.6.1.3 Changing Values in a Vector Using Square Brackets [] -->
+<!-- Consider the vector ages: -->
+<!-- ages = c(25, 30, 22, 18, 35) -->
+
+<!-- To change the third element (index 3) of ages to 20: -->
+<!-- ages [3] = 20 -->
+<!-- ages -->
+<!-- ## [1] 25 30 20 18 35 -->
+
+<!-- 1.6.2 Matrices -->
+<!-- Matrices are two-dimensional arrays that hold elements of the same type. They are useful for mathematical -->
+<!-- computations and data organization. The dimensions are accessed by dim(), nrow(), and ncol(). length( gives -->
+<!-- the total number of elements. -->
+<!-- Creating matrices using matrix function: -->
+<!-- a=c (1,3,5,7,9, 11, 13, 15, 17) -->
+<!-- A=matrix(data=a, nrow=3) -->
+<!-- A -->
+<!-- ## [,1] [,2] [,3] -->
+<!-- ## [1,] 1 7 13 -->
+<!-- ## [2,] 3 15 -->
+<!-- ## [3, ] 5 11 17 -->
+
+<!-- By default, the matrix function reorders a vector into columns, but we can also tell R to use rows instead. -->
+<!-- a=c (1,3,5, 7,9,11, 13, 15, 17) -->
+<!-- B=matrix(data=a, nrow=3, byrow=TRUE) -->
+<!-- B -->
+<!-- ## [,1] [, 2] [,3] -->
+<!-- ## [1,] 1 3 5 -->
+<!-- ## [2,] 7 9 11 -->
+<!-- ## [3,] 13 15 17 -->
+
+<!-- Matrices can also be created by combining vectors as columns, using cbind() or combining vectors as rows, -->
+<!-- using rbind(). -->
+<!-- X = 1:5 -->
+<!-- y = 6:10 -->
+<!-- z = 11:15 -->
+<!-- # Create a matrix where x, y and z are rows -->
+<!-- rbind(x, y, z) ## Create a matrix by row -->
+<!-- ## [,1] [,2] [ 3] [ 4] [ 5] -->
+<!-- ## x 1 2 3 5 -->
+<!-- ## 6 7 8 9 10 -->
+<!-- ## z 11 12 13 14 15 -->
+<!-- cbind (x, y, Z) # Create a matrix where x, y and z are columns -->
+<!-- ## Z -->
+<!-- ## [1,] 1 6 11 -->
+<!-- ## [2,1 2 7 12 -->
+<!-- ## [3,] 3 8 13 -->
+<!-- ## [4,14 9 14 -->
+<!-- ## [5, ] 5 10 15 -->
+
+<!-- ## Create a matrix by column -->
+<!-- Petnames=c("Heidi" , "Lexi", "Par". , "Princes") -->
+<!-- Species=c("dog", "dog", "cat", "cat") -->
+<!-- petInfo=cbind(Petnames, Species)## a character matrix -->
+<!-- petInfo -->
+<!-- ## Petnames Species -->
+<!-- ## [1,] "Heidi" "dog" -->
+<!-- ## [2, ] "Lexi" "dog" -->
+<!-- ## [3,] "Par" "cat" -->
+<!-- ## [4,] "Princes" "cat" -->
+
+<!-- We can also create a matrix of a specified dimension where every element is same. -->
+
+<!-- D=matrix (0,2,4) -->
+<!-- D -->
+<!-- ## [,1] [,2] [,3] [,4] -->
+<!-- ## [1,] 0 0 0 -->
+<!-- ## [2,] -->
+<!-- What happens if I combine two vectors that are not of the same length? -->
+<!-- fiveZeros=rep(0,5) -->
+<!-- One2Ten=1:10 -->
+<!-- M1=rbind (fiveZeros, OneTen)## Vectors are recycled if not of equal length. -->
+<!-- MI -->
+<!-- ## -->
+<!-- ## fiveZeros -->
+<!-- ## One2Ten 10 -->
+
+<!-- Like vectors, matrices can be subsetted using square brackets I]. Since matrices are two-dimensional, we -->
+<!-- need to specify both a row and a column when subsetting. -->
+<!-- a=c (1,3,5,7,9,11,13, 15, 17) -->
+<!-- A=matrix (data=a, nrow=3) -->
+<!-- A -->
+<!-- ## L,1] -->
+<!-- ## [1,] 1 7 13 -->
+<!-- ## [2,] 3 9 15 -->
+<!-- ## [3,] 5 11 17 -->
+<!-- A[1,2] ##extract the element of 1st row and 2nd column -->
+<!-- ## [1] 7 -->
+<!-- A[1, ] ##extract the elements of 1st row and all the columns -->
+<!-- ## [1] 1 713 -->
+<!-- AL, 2] ##extract the elements of 2nd columns and all the rows -->
+<!-- ## [1] 7 9 11 -->
+
+<!-- We can also use vectors to subset more than one row or column at a time. Here we subset to the first and third -->
+<!-- column of the second row. -->
+
+<!-- AL2, C(1,3)1 -->
+<!-- ## [1] 3 15 -->
+
+<!-- 1.6.3 Arrays -->
+<!-- Arrays are multidimensional generalizations of matrices. They can have more than two dimensions and hold -->
+<!-- elements of the same type. -->
+<!-- where vector contains the data for the array, dimensions is a numeric vector giving the maximal index for -->
+<!-- each dimension, and dimnames is an optional list of dimension labels. -->
+<!-- For example, a three-dimensional array of dimension R × C X L can be thought of as L matrices, each of -->
+<!-- dimension R × C, stacked on top of each other (in L layers). -->
+<!-- dim1 = C("A1" "A2") -->
+<!-- dim2 = c("B1" "B2" "B3") -->
+<!-- dim3 = c("C1", "C2", "C3" "C4") -->
+<!-- z = array(1:24, c(2, 3, 4), dimnames=list (dim1, dim2, dim3)) -->
+<!-- Z -->
+<!-- ## , , C1 -->
+<!-- ## -->
+<!-- ## B1 B2 B3 -->
+<!-- ## A1 1 3 5 -->
+<!-- ## A2 2 4 6 -->
+<!-- ## -->
+<!-- ## ,, C2 -->
+<!-- ## -->
+<!-- ## B1 B2 B3 -->
+<!-- ## A1 7 9 11 -->
+<!-- ## A2 8 10 12 -->
+<!-- ## -->
+<!-- ## ,, C3 -->
+<!-- ## -->
+<!-- ## B1 B2 B3 -->
+<!-- ## A1 13 15 17 -->
+<!-- ## A2 14 16 18 -->
+<!-- ## -->
+<!-- ##,, C4 -->
+<!-- ## -->
+<!-- ## B1 B2 B3 -->
+<!-- ## A1 19 21 23 -->
+<!-- ## A2 20 22 24 -->
+<!-- z[1,2,3] ##extracting the element of 1st row, 2nd column and 3rd matrix -->
+<!-- ## [1] 15 -->
+
+<!-- 1.6.4 Lists -->
+<!-- Lists are versatile data structures that can hold elements of different types, including vectors, matrices, and -->
+<!-- even other lists. We could have a list of vectors, a list of matrices, or a list where its first component is a vector, -->
+<!-- the next component is a matrix, and the third component is another list! -->
+<!-- Creating a list using the list) function: -->
+<!-- n = c (2, 3, 5) -->
+<!-- S = c("aa" "CC", "dd", "ee") -->
+<!-- b = c(TRUE, FALSE, TRUE, FALSE, FALSE) -->
+<!-- x = list (n, S, b) # x contains copies of n, s, b -->
+<!-- ## [[1]] -->
+<!-- ## [1] 2 3 5 -->
+<!-- ## -->
+<!-- ## [[2]] -->
+<!-- ## [1] "aa" "bb" "cc" "dd" "ee" -->
+<!-- ## -->
+<!-- ## [[3]] -->
+<!-- ## [1] TRUE FALSE TRUE FALSE FALSE -->
+
+<!-- 1.6.4.1 List Slicing -->
+<!-- We retrieve a list slice with the single square bracket operator. This gives a list with the second component. -->
+<!-- x[2] ## extract 2nd member of x which is a copy of s -->
+<!-- ## [[1]] -->
+<!-- ## [1] "aa" "bb" "cc" "dd" "ee" -->
+<!-- x[c(2, 3)] ## extract 2nd and 3rd member of x -->
+<!-- ## [[1]] -->
+<!-- ## [1] "aa" "bb" "cc" "dd" "ee" -->
+<!-- ## -->
+<!-- ## [[2]] -->
+<!-- ## [1] TRUE FALSE TRUE FALSE FALSE -->
+
+<!-- 1.6.4.2 Member Reference -->
+<!-- In order to reference a list member directly, we have to use the double square bracket operator. The following -->
+<!-- object is the second member of x. x[I2]] is a copy of s, but is not a slice containing s or its copy. It just return -->
+<!-- the 2nd component. -->
+<!-- x[[2]] -->
+<!-- ## [1] "aa" "bb" "cc" "dd" "ee" -->
+<!-- x[[2]][1] = "ta" -->
+<!-- x[[2]] -->
+<!-- ## [1] "ta" "bb" "cc" "dd" "ee" -->
+<!-- S -->
+<!-- ## [1] "aa" "bb" "cc" "dd" "ee" -->
+
+<!-- 1.6.5 Data Frames -->
+<!-- Data frames are two-dimensional, table-like structures where each column can be of a different type. They -->
+<!-- are similar to spreadsheets and are widely used for storing data sets. Data frames are the most common data -->
+<!-- structure you'll deal with in R. -->
+<!-- Creating data frames using data.frame() function: -->
+<!-- Suppose you have a dataset containing information about employees in a company, including their names, -->
+<!-- departments, and salaries. -->
+<!-- Creating a data frame for employee information: -->
+<!-- employee_data = data. frame(employee_id = c (1, 2, 3, 4, 5), -->
+<!-- name = c ("John Doe" "Jane Smith", "Michael Johnson", "Emily Davis" ', "Robert Brown"), -->
+<!-- department = C("HR" , "Marketing", "Operations"), -->
+<!-- salary = c(60000, 70000, 80000, 75000, 65000)) -->
+<!-- employee_data -->
+<!-- ## employee_id name department salary -->
+<!-- ## 1 1 John Doe 60000 -->
+<!-- ## 2 2 Jane Smith Finance 70000 -->
+<!-- ## 3 3 Michael Johnson 80000 -->
+<!-- ## 4 4 Emily Davis Marketing 75000 -->
+<!-- ## 5 5 Robert Brown Operations 65000 -->
+
+<!-- There are several ways to identify the elements of a data frame. You can use the subscript notation you used -->
+<!-- before (e.g., with matrices) or you can specify column names. Using the employee_data data frame created -->
+<!-- earlier, the following listing demonstrates these approaches. -->
+<!-- 1.6.5.1 Specifying Elements of a Data Frame -->
+<!-- employee_data[1:2] -->
+<!-- ## employee_id name -->
+<!-- ## 1 1 John Doe -->
+<!-- ## 2 2 Jane Smith -->
+<!-- ## 3 3 Michael Johnson -->
+<!-- ## 4 4 Emily Davis -->
+<!-- ## 5 5 Robert Brown -->
+<!-- employee_data[c("name", "department")] -->
+<!-- ## name department -->
+<!-- ## 1 John Doe HR -->
+<!-- ## 2 Jane Smith Finance -->
+<!-- ## 3 Michael Johnson IT -->
+<!-- ## 4 Emily Davis Marketing -->
+<!-- ## 5 Robert Brown Operations -->
+<!-- employee_data$salary ##indicate a particular variable from a given data frame -->
+<!-- ## [1] 60000 70000 80000 75000 65000 -->
+
+<!-- To avoid repeatedly typing employee_dataS before each variable name, shortcuts are provided. You can sim- -->
+<!-- plify your code using the attach () and detach functions. -->
+
+<!-- Attach and Detach -->
+<!-- # Attach the data frame -->
+<!-- attach (employee_data) -->
+<!-- # Detach the data frame when finished using it -->
+<!-- detach(employee_data) -->
+<!-- What Are Data Frames in R? -->
+<!-- Data frames store data tables in R. In the simplest of terms, they are lists of vectors of equal length. So, each -->
+<!-- vector must contain the same data type, but the different vectors can store different data types. -->
+<!-- In a data frame, the columns represent component variables while the rows represent observations. -->
+<!-- Now we will start with creating our own data frame. -->
+<!-- Suppose you want to keep track of different items, their prices, and whether they are currently in stock. Now, -->
+<!-- you create a data frame to organize this information and perform some basic analysis to aid in inventory -->
+<!-- management. -->
+<!-- # Creating a data frame for items in a store -->
+<!-- items_data = data. frame( -->
+<!-- item_id = 1:10, -->
+<!-- item_name = c("'Apple" "Banana" , "Carrot", "Dates" , "Eggplant" , "Fig" , "Grape" , "Honeydew" -->
+<!-- "Iceberg Lettuce" "Jackfruit"), -->
+<!-- price = c10.5, 0.2, 0.3, 1.9, 1.2, 2.0, 2.5, 3.0, 1.8, 2.8), -->
+<!-- in_stock = c(TRUE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, FALSE) -->
+<!-- ) -->
+<!-- items_data -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 1 1 Apple 0.5 TRUE -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- ## 3 3 Carrot 0.3 FALSE -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- ## 5 5 Eggplant 1.2 FALSE -->
+<!-- ## 6 6 Fig 2.0 TRUE -->
+<!-- ## 7 7 Grape 2.5 FALSE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+<!-- ## 10 10 Jackfruit 2.8 FALSE -->
+<!-- 1.6.5.2 Data Frames Functions -->
+<!-- There are a few functions in R that give us important information about objects. These functions are very -->
+<!-- useful when working with data frames. Data frames are usually very large collections of data. It is easier to -->
+<!-- use functions that give insight into them instead of looking manually. Some of these functions are: -->
+<!-- • The str function provides the structure of the data frame, including data types and a preview of the -->
+<!-- data. -->
+
+<!-- str (items_data) -->
+<!-- ## 'data.frame': -->
+<!-- $ item_id : int 1 2 3 4 5 6 7 8 9 10 -->
+<!-- $ item_name: chr "Apple" "Banana" "Carrot" "Dates" -->
+<!-- : num 0.5 0.2 0.3 1.9 1.2 2 2.5 3 1.8 2.8 -->
+<!-- $ in_stock: logi TRUE TRUE FALSE TRUE FALSE TRUE ... -->
+<!-- • The names) function returns the names of the variables in a data frame, that is, the names of all the -->
+<!-- columns. -->
+
+<!-- names (items_data) -->
+<!-- ## [1] "item_id" "item_name" "price" "in_stock" -->
+<!-- • The nrow( function returns the number of rows or observations in a data frame. -->
+<!-- nrow (items_data) -->
+<!-- ## [1] 10 -->
+
+<!-- • The ncol function returns the number of columns or variables in a data frame. -->
+<!-- ncol (items_data) -->
+<!-- ## [1] 4 -->
+
+<!-- • The length function returns the length of a data frame, which is the same as the ncol property. -->
+<!-- length (items_data) -->
+<!-- ## [1] 4 -->
+
+<!-- • The head) function displays the first few rows of the data frame. By default, it prints the first six -->
+<!-- rows of a data frame. -->
+<!-- head (items_data) -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 1 1 Apple 0.5 TRUE -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- ## 3 3 Carrot 0.3 FALSE -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- ## 5 5 Eggplant 1.2 FALSE -->
+<!-- ## 6 6 Fig 2.0 TRUER -->
+
+<!-- head (items_data, 3) ## print the first 3 rows -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 1 1 Apple 0.5 TRUE -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- ## 3 3 Carrot 0.3 FALSE -->
+
+<!-- • The tail function displays the last few rows of the data frame. By default, it prints the last six rows -->
+<!-- of a data frame. -->
+<!-- tail (items_data) -->
+<!-- ## item_id item_name price in _stock -->
+<!-- ## 5 5 Eggplant 1.2 FALSE -->
+<!-- ## 6 6 Fig 2.0 TRUE -->
+<!-- ## 7 7 Grape 2.5 FALSE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+<!-- ## 10 10 Jackfruit 2.8 FALSE -->
+<!-- tail(items_data, 3) -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 8 8 Honeydew 3.0 TRUE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+<!-- ## 10 10 Jackfruit 2.8 FALSE -->
+
+<!-- • The summary function provides a summary of each column in the data frame. -->
+<!-- summary (items_data) -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## Min. : 1.00 Length: 10 Min. :0.200 Mode : logical -->
+<!-- ## Ist Qu.: 3.25 Class : character 1st Qu. :0.675 FALSE: 4 -->
+<!-- ## Median :5.50 Mode : character Median : 1.850 TRUE :6 -->
+<!-- ## Mean : 5.50 Mean :1.620 -->
+<!-- ## 3rd Qu.: 7.75 3rd Qu.: 2.375 -->
+<!-- ## Max. :10.00 Max. : 3.000 -->
+
+<!-- To access a column of a data frame, you can use the square bracket [ ], the double square brackets Il I], or -->
+<!-- the dollar sign $. -->
+<!-- • items_datal] -->
+<!-- • items_data[li] -->
+<!-- • items_data$ -->
+<!-- items_data[ "item_name"] -->
+<!-- ## item_name -->
+<!-- ## 1 Apple -->
+<!-- ## 2 Banana -->
+
+<!-- ## 3 Carrot -->
+<!-- ## 4 Dates -->
+<!-- ## 5 Eggplant -->
+<!-- ## 6 Fig -->
+<!-- ## 7 Grape -->
+<!-- ## 8 Honeydew -->
+<!-- ## 9 Iceberg Lettuce -->
+<!-- ## 10 Jackfruit -->
+<!-- ##OR -->
+<!-- items_data[["item_name"]] -->
+<!-- ## [1] "Apple" "Banana" "Carrot" "Dates" -->
+<!-- ## [5] "Eggplant" "Fig" "Grape" "Honeydew" -->
+<!-- ## [9] "Iceberg Lettuce" "Jackfruit" -->
+<!-- ##OR -->
+<!-- items_data$"item_name" -->
+<!-- ## [1] "Apple" "Banana" "Carrot" "Dates" -->
+<!-- ## [5] "Eggplant" "Fig" "Grape" "Honeydew" -->
+<!-- ## [9] "Iceberg Lettuce" "Jackfruit" -->
+<!-- Accessing rows and columns of a data frame: -->
+<!-- items_data[2,] ## this will return 2nd row of items_data -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- items_data [1:3,] ## this will return rows 1 to 3 of items_data -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 1 1 Apple 0.5 TRUE -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- ## 3 3 Carrot 0.3 FALSE -->
+<!-- items_data[c(1,3,4), ] ## return rows 1,3 and 4 of items_data -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 1 1 Apple 0.5 TRUE -->
+<!-- ## 3 3 Carrot 0.3 FALSE -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- items_data[, 2] ## return column 2 of items_data -->
+<!-- ## [1] "Apple" "Banana" "Carrot" "Dates" -->
+<!-- ## [5] "Eggplant" "Fig" "Grape" "Honeydew" -->
+<!-- ## [9] "Iceberg Lettuce" "Jackfruit" -->
+<!-- items_data[, 2:3] ## return columns 2 to 3 of items_data -->
+<!-- ## item_name price -->
+<!-- ## 1 Apple 0.5 -->
+<!-- ## 2 Banana 0.2 -->
+<!-- ## 3 Carrot 0.3 -->
+<!-- ## 4 Dates 1.9 -->
+<!-- ## 5 Eggplant 1.2 -->
+
+<!-- ## 6 Fig 2.0 -->
+<!-- ## 7 Grape 2.5 -->
+<!-- 甘井 ：8 Honeydew 3.0 -->
+<!-- ## 9 Iceberg Lettuce 1.8 -->
+<!-- ## 10 Jackfruit 2.8 -->
+<!-- items_data[1:4,1] ## return rows 1 to 4 and column 1 of items_data -->
+<!-- ## [1] 1234 -->
+<!-- items_data[1:4,1:2] ## return rows 1 to 4 and columns 1 to 2 of items_data -->
+<!-- ## item_id item_name -->
+<!-- ## 1 1 Apple -->
+<!-- ## 2 2 Banana -->
+<!-- ## 3 3 Carrot -->
+<!-- ## 4 4 Dates -->
+
+<!-- Conditional queries: -->
+<!-- items_data[items_data$price ›0.5,] ## return the items with price more than $0.5 -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- ## 5 5 Eggplant 1.2 FALSE -->
+<!-- ## 6 6 Fig 2.0 TRUE -->
+<!-- #＃ 7 7 Grape 2.5 FALSE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+<!-- ## 10 10 Jackfruit 2.8 FALSE -->
+<!-- items_data[items_data$price>1 & items_data$price‹2,] ## return the items with price more than -->
+<!-- $1 and Less than $2 -->
+<!-- ## item_id item _name price in_stock -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- ## 5 Eggplant 1.2 FALSE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+
+<!-- Filtering the data frames: -->
+<!-- items_data[items_data$in_stock == TRUE, ] -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 1 1 Apple 0.5 TRUE -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- ## 6 6 Fig 2.0 TRUE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+
+<!-- Modifying a data frame using indexing techniques and reassignment: -->
+<!-- items_data[3, "in_stock"] = TRUE ## modify the in-stock for the 3rd row as TRUE -->
+<!-- items_data -->
+<!-- ## item_id item _name price in_stock -->
+<!-- ## 1 1 Apple TRUE -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- ## 3 3 Carrot 0.3 TRUE -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- ## 5 5 Eggplant 1.2 FALSE -->
+<!-- ## 6 6 Fig 2.0 TRUE -->
+<!-- ## 7 7 Grape 2.5 FALSE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+<!-- ## 10 10 Jackfruit 2.8 FALSE -->
+<!-- Adding rows and columns: -->
+<!-- # Adding a new row to the data frame -->
+<!-- new_item = data. frame ( -->
+<!-- item_id = 11, -->
+<!-- item_name = "Kiwi" -->
+<!-- price = 1.3, -->
+<!-- in_stock = TRUE -->
+<!-- ) -->
+<!-- updated _items_data = rbind (items_data, new_item) -->
+<!-- updated _items_data -->
+<!-- ## item_id item_name price in_stock -->
+<!-- ## 1 1 Apple 0.5 TRUE -->
+<!-- ## 2 2 Banana 0.2 TRUE -->
+<!-- ## 3 3 Carrot 0.3 TRUE -->
+<!-- ## 4 4 Dates 1.9 TRUE -->
+<!-- ## 5 5 Eggplant 1.2 FALSE -->
+<!-- ## 6 6 Fig 2.0 TRUE -->
+<!-- ## 7 7 Grape 2.5 FALSE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE -->
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE -->
+<!-- ## 10 10 Jackfruit 2.8 FALSE -->
+<!-- ## 11 11 Kiwi 1.3 TRUE -->
+<!-- # Add a new column indicating if the item is on sale -->
+<!-- updated _items_datason_sale = c(FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, -->
+<!-- TRUE, TRUE) -->
+<!-- updated_ _items_data -->
+<!-- ## item_id item_name price in_stock on_sale -->
+<!-- ## 1 1 Apple 0.5 TRUE FALSE -->
+<!-- ## 2 2 Banana 0.2 TRUE TRUE -->
+<!-- ## 3 3 Carrot 0.3 TRUE FALSE -->
+<!-- #＃ 4 4 Dates 1.9 TRUE TRUE -->
+<!-- ## 5 5 Eggplant 1.2 FALSE FALSE -->
+<!-- ## 6 Fig 2.0 TRUE TRUE -->
+<!-- ## 7 7 Grape 2.5 FALSE FALSE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE TRUE -->
+
+<!-- ## 9 9 Iceberg Lettuce 1.8 TRUE FALSE -->
+<!-- ## 10 10 Jackfruit 2.8 FALSE TRUE -->
+<!-- ## 11 11 Kiwi 1.3 TRUE TRUE -->
+
+<!-- The subset) function can be used to filter the data frame based on specific conditions. -->
+<!-- # Subset the data frame for items that are in stock and on sale -->
+<!-- subset (updated_items_data, in_ stock == TRUE & • on_sale == TRUE) -->
+<!-- ## item_id item_name price in_stock on_sale -->
+<!-- ## 2 2 Banana 0.2 TRUE TRUE -->
+<!-- ## 4 4 Dates 1.9 TRUE TRUE -->
+<!-- ## 6 6 Fig 2.0 TRUE TRUE -->
+<!-- ## 8 8 Honeydew 3.0 TRUE TRUE -->
+<!-- ## 11 11 Kiwi 1.3 TRUE TRUE -->
+
+<!-- 1.7 Factors in R -->
+<!-- Factors are used to handle categorical data in R. They store the data as integers while associating these inte- -->
+<!-- gers with descriptive labels representing different levels or categories. Factors can be ordered or unordered, -->
+<!-- which allows R to differentiate between qualitative categories and ranked data. -->
+<!-- For example, a survey was conducted asking 20 people their favorite fruit from a list of options: Apple, -->
+<!-- Banana, Orange, and Grapes. You want to store and analyze this data using factor variables in R. -->
+<!-- favorite_fruit = c("Apple", "Banana", "Orange", "Grapes", "Apple", "Orange" ', "Banana", -->
+<!-- "Apple" , "Grapes" , "Orange" , "Apple" ', "Banana", "Apple", "Orange", "Grapes". ', "Apple", -->
+<!-- "Banana" , "Apple", "Grapes" , "Orange") -->
+<!-- # Converting to factor -->
+<!-- favorite_fruit_factor = factor (favorite_fruit, levels = c("Apple", "Banana", "Orange", -->
+<!-- "Grapes")) -->
+<!-- str (favorite_fruit_factor) -->
+<!-- ## Factor w/ 4 levels "Apple", "Banana" ，.： 12 34132143.. -->
+<!-- # Summarize the factor variable to see the counts for each Level -->
+<!-- summary (favorite_fruit_factor) -->
+<!-- ## Apple Banana Orange Grapes -->
+<!-- ## 7 5 4 -->
+
+<!-- Assessing levels and counting the number of levels: -->
+<!-- levels (favorite_fruit_factor) -->
+<!-- ## [1] "Apple" "Banana" "Orange" "Grapes" -->
+<!-- # Count the number of Levels in the factor variable -->
+<!-- nlevels (favorite_fruit_factor) -->
+<!-- ## [1] 4 -->
+
+<!-- Ordered factor: -->
+
+<!-- tshirt=c("M", "L", "S", "S", "L", "M", "L". , "M"') -->
+<!-- tshirt_factor=factor(tshirt, ordered=TRUE, levels=c("S" , "M", "L")) -->
+<!-- tshirt_factor -->
+<!-- ## [1] M L S S L M L M -->
+<!-- ## Levels: S < M < L -->
+
+<!-- The sort) function directly sorts the elements of a vector and returns the sorted vector. The order) function -->
+<!-- returns a vector of indices that represent the order needed to sort the original vector. -->
+
+<!-- # Sorting the favorite_fruit vector -->
+<!-- sorted_fruits = sort (favorite_fruit) -->
+<!-- sorted_fruits -->
+<!-- [1] "Apple" "Apple" "Apple" "Apple" "Apple" "Apple" "Apple" "Banana" -->
+<!-- [9] "Banana" "Banana" "Banana" "Grapes" "Grapes" "Grapes" "Grapes" "Orange" -->
+<!-- [17] "Orange" "Orange" "Orange" "Orange" -->
+<!-- # Getting the order of the favorite_fruit vector -->
+<!-- fruit_order = order (favorite_fruit) -->
+<!-- fruit_order -->
+<!-- ## [1] 1 5 8 11 13 16 18 2 7 12 17 4 9 15 19 3 6 10 14 20 -->
+<!-- # Using the order vector to sort the favorite_fruit vector -->
+<!-- ordered_fruits = favorite_fruit[fruit_order] -->
+<!-- ordered_fruits -->
+<!-- ## [1] "Apple" "Apple" "Apple" "Apple" "Apple" "Apple" "Apple" "Banana" -->
+<!-- ## [9] "Banana" "Banana" "Banana" "Grapes" "Grapes" "Grapes" "Grapes" "Orange" -->
+<!-- ## [17] "Orange" "Orange" "Orange" "Orange" -->
+
+<!-- Using the sort) function is straightforward when you need a sorted vector. The order() function is useful -->
+<!-- when you need to sort one vector based on the order of another vector, or when you need to know the order -->
+<!-- of elements without actually sorting them. -->
+<!-- 1.8 Handling Missing Values -->
+<!-- R provides built-in tools to manage missing data, including NA (Not Available) for unavailable elements and -->
+<!-- NaN (Not a Number) for undefined arithmetic operations. -->
+<!-- 1.8.1 Detecting Missing Values -->
+<!-- • NA: an element or value is not available. -->
+<!-- • Any operation on NA becomes NA. -->
+<!-- • is.na() is used to test objects if they are NA. -->
+<!-- • is.na(x) is different from x==NA. X==NA simply gives NA as the result for any value of x. -->
+<!-- • The value NaN looks like NA but is different. This value arises from arithmetic operations that are -->
+<!-- undefined; for example: -->
+
+<!-- 0/0 -->
+<!-- ## [1] NaN -->
+<!-- Inf-Inf -->
+<!-- ## [1] NaN -->
+<!-- Inf/Inf -->
+<!-- ## [1] NaN -->
+<!-- sqrt(-2) -->
+<!-- ## Warning in sqrt(-2): NaNs produced -->
+<!-- ## [1] NaN -->
+
+<!-- • is.nan() is used to test for NaN. -->
+<!-- • An NaN value is also NA but the converse is not true. -->
+<!-- x = C(1, 2, NA, 10, 3) -->
+<!-- is. na (x) -->
+<!-- ## [1] FALSE FALSE TRUE FALSE FALSE -->
+<!-- is. nan(x) -->
+<!-- ## [1] FALSE FALSE FALSE FALSE FALSE -->
+<!-- y = c (1, 2, NaN, NA, 4) -->
+<!-- is.na(y) -->
+<!-- ## [1] FALSE FALSE TRUE TRUE FALSE -->
+<!-- is. nan(y) -->
+<!-- ## [1] FALSE FALSE TRUE FALSE FALSE -->
+
+<!-- 1.8.2 Working With Data Frame With Missing Data -->
+<!-- df = data. frame(co11 = c(1:3, NA), col2 = c("this", NA,"is", "text"), -->
+<!-- co13 = c(TRUE, FALSE, TRUE, TRUE), col4 = c(2.5, 4.2, 3.2, NA)) -->
+<!-- df -->
+<!-- ## col1 col2 col3 col4 -->
+<!-- ## 1 1 this TRUE 2.5 -->
+<!-- ## 2 2 <NA> FALSE 4.2 -->
+<!-- ## 3 3 is TRUE 3.2 -->
+<!-- ## 4 NA text TRUE NA -->
+<!-- is.na(df) ##identify NAs in full data frame -->
+<!-- ## col1 col2 col3 col4 -->
+<!-- ## [1,] FALSE FALSE FALSE FALSE -->
+<!-- ## [2,] FALSE TRUE FALSE FALSE -->
+
+<!-- ## [3,] FALSE FALSE FALSE FALSE -->
+<!-- ## [4,] TRUE FALSE FALSE TRUE -->
+<!-- which(is.na(df)) ##identify Location of NAs in vector -->
+<!-- ## 1] 4 6 16 -->
+<!-- sum(is.na(df)) ##identify count of NAs in data frame -->
+<!-- ## [1] 3 -->
+<!-- 1.8.3 Excluding Missing Values -->
+<!-- z = C(1:4, NA, 6:7, NA) #including NA values will produce an NA output -->
+<!-- mean (z) -->
+<!-- ## [1] NA -->
+<!-- mean(z, na.rm=TRUE) #excluding NA values and calculate the mean of non-missing values -->
+<!-- ## [1] 3.833333 -->
+
+<!-- First, to find complete cases we can leverage the complete.cases() function which returns a logical vector -->
+<!-- identifying rows which are complete cases. So, in the following case, rows 1 and 3 are complete cases. We -->
+<!-- can use this information to subset our data frame which will return the rows which complete.cases() found -->
+<!-- to be TRUE. -->
+<!-- complete.cases(df) -->
+<!-- ## |1| TRUE FALSE TRUE FALSE -->
+<!-- #subset with complete.cases() to get complete cases -->
+<!-- df[complete.cases(df), ] -->
+<!-- ## Col1 col2 col3 col4 -->
+<!-- ## 1 1 this TRUE 2.5 -->
+<!-- ## 3 3 IS TRUE 3.2 -->
+<!-- #or subset with '!' operator to get incomplete cases -->
+<!-- df[! complete.cases(df), 1 -->
+<!-- ## col1 col2 col3 col4 -->
+<!-- ## 2 2 ‹NA> FALSE 4.2 -->
+<!-- ## 4 NA text TRUE NA -->
+
+<!-- A shorthand alternative is to simply use na.omit(df) to omit all rows containing missing values. -->
+<!-- na.omit (af) -->
+<!-- ## col1 col2 col3 col4 -->
+<!-- ## 1 1 this TRUE 2.5 -->
+<!-- ## 3 3 is TRUE 3.2 -->
+
+<!-- 1.8.4 Recode Missing Values -->
+<!-- y = c (1:4, NA, 6:7, NA) -->
+<!-- y[is.na(y)] =mean(y, na.rm=TRUE) ##recode missing values with mean -->
+<!-- ## [1] 1.000000 2.000000 3.000000 4.000000 3.833333 6.000000 7.000000 3.833333 -->
+<!-- # data frame that codes missing values as 99 -->
+<!-- df = data.frame(co11 = c(1:3, 99), col2= c(2.5, 4.2, 99, 3.2)) -->
+<!-- # change 99 s to NAs -->
+<!-- df[df == 99] = NA -->
+<!-- df -->
+<!-- ## col1 col2 -->
+<!-- ## 1 1 2.5 -->
+<!-- ## 2 4.2 -->
+<!-- ## 3 3 NA -->
+<!-- ## 4 NA 3.2 -->
+
+<!-- 1.9 Working With Dates and Times in R -->
+<!-- R provides several classes and functions to handle dates and times, allowing for easy manipulation and calcu- -->
+<!-- lation. The primary classes for dealing with dates and times are Date, POSIXct, and POSIXIt. -->
+<!-- 1.9.1 Date Class -->
+<!-- The Date class is used for dates without time. It represents the number of days since January 1, 1970. The -->
+<!-- as.Date() function is used to convert a string to a Date object. By default, it expects the date in yyyy-mm-dd -->
+<!-- or yyyy/mm/dd format: -->
+<!-- # Creating Date objects -->
+<!-- St.Pats=as.Date(' 2024-03-17') -->
+<!-- St. Pats -->
+<!-- ## [1] "2024-03-17" -->
+<!-- D.Day=as.Date('1944/6/6') -->
+<!-- D. Day -->
+<!-- ## [1] "1944-06-06" -->
+<!-- class (D.Day) -->
+<!-- ## [1] "Date" -->
+<!-- You can see the internal representation of a Date object by using the unclass) function. -->
+<!-- unclass (D.Day) -->
+<!-- ## [1] -9340 -->
+
+<!-- 1.9.2 Formatting Dates and Times -->
+<!-- A format argument can be used to handle character values in which the date in some other style (format codes -->
+<!-- on next slide): -->
+
+<!-- (day.minus.1=as.Date('12/31/69' , format="%m/%d/%y")) -->
+<!-- ## [1] "1969-12-31" -->
+<!-- unclass(day.minus.1) -->
+<!-- ## [1] -1 -->
+<!-- day minus.1=as.Date('12/31/69', format="%m/%d/%y") -->
+<!-- as.Date('31-Dec-1969' ,format="%d-%b-%Y") -->
+<!-- ## [1] "1969-12-31" -->
+
+<!-- 1.9.3 Format Codes for Date Class -->
+<!-- Dates are printed in yyyy-mm-dd format, but the format) function, which takes a format=argument, can -->
+<!-- override the default printing: -->
+<!-- # Sys.time() and Sys.Date() returns the system's idea of the current date with and without time. -->
+<!-- # This function returns the current date. Its default format is yyyy-mm-dd. -->
+<!-- Sys.time () -->
+<!-- ## [1] "2024-06-23 21:02:00 EDT" -->
+<!-- Sys. Date () -->
+<!-- ## [1] "2024-06-23" -->
+<!-- format (Sys .Date(), format="%B-%d-%Y") -->
+<!-- ## [1] "June-23-2024" -->
+
+<!-- • Functions such as weekdays, months), and quarters) ("Q1," "Q2"" "Q3" or "Q4") extract -->
+<!-- components of dates. -->
+<!-- • Mathematical operations, logical comparisons, and many functions also work with dates. For example: -->
+<!-- months (St.Pats); weekdays(St.Pats); quarters(St.Pats) -->
+<!-- ## [1] "March" -->
+<!-- ## [1] "Sunday" -->
+<!-- ## [1] "Q1" -->
+<!-- Sys. Date () - St.Pats -->
+<!-- ## Time difference of 98 days -->
+<!-- Sys. Date () › St.Pats -->
+<!-- ## [1] TRUE -->
+<!-- mean (c (Sys. Date(), St. Pats)) -->
+<!-- ## [1] "2024-05-05" -->
+
+<!-- 1.9.4 Times and Date-Times -->
+<!-- • The chron package has nice classes and functions for handling dates, times, and date-times (calendar -->
+<!-- times). Functions in the chron package. -->
+<!-- • chron( takes date and time inputs (via dates. = And times.=arguments) and returns an object that is: -->
+<!-- - of class if only the former is supplied, -->
+<!-- - class if only the latter is supplied, and -->
+<!-- - class if both are supplied -->
+<!-- - It also has arguments: -->
+<!-- • format—controls how dates and times are read. -->
+<!-- • out.format—controls how values are printed. -->
+<!-- • origin—allows changing the default origin of midnight, 1/1/70. -->
+<!-- • dates() returns an object of class "dates." -->
+<!-- • times) returns an object of class "times." -->
+<!-- The internal representation of a "chron" object is the number of days, including fractional days to account for -->
+<!-- time, since 1/1/1970 (or another origin if the default is changed). -->
+<!-- • Objects ignore time zone information. -->
+<!-- Suppose my friend's wedding date is: -->
+<!-- library(chron) -->
+<!-- weddingdates=dates("7/28/2018") -->
+<!-- weddingdates -->
+<!-- ## [1] 07/28/18 -->
+<!-- class (weddingdates) -->
+<!-- ## [1] "dates" "times" -->
+<!-- weddingStarts=times("17:00:00") -->
+<!-- weddingstarts -->
+<!-- ## [1] 17:00:00 -->
+<!-- class (weddingStarts) -->
+<!-- ## [1] "times" -->
+<!-- weddingTimes=chron(dates.=weddingdates,times.=weddingStarts) -->
+<!-- weddingTimes -->
+<!-- ## [1] (07/28/18 17:00:00) -->
+<!-- 1.9.5 POSIXct and POSIXIt Classes -->
+<!-- The POSIXct and POSIXIt classes are used for dates and times. POSIXct represents the number of seconds -->
+<!-- since January 1, 1970, while POSIXIt is a list with separate components for seconds, minutes, hours, and -->
+<!-- so on. -->
+
+<!-- as. POSIXct (weddingTimes) -->
+<!-- ## [1] "2018-07-28 13:00:00 EDT" -->
+<!-- class (as. POSIXct (weddingTimes)) -->
+<!-- ## [1] "POSIXct" "POSIXt" -->
+
+<!-- mode (as. POSIXct (weddingTimes)) -->
+<!-- ## [1] "numeric" -->
+<!-- as. POSIXIt (weddingTimes) -->
+<!-- ## [1] "2018-07-28 13:00:00 EDT" -->
+<!-- class(as. POSIXIt(weddingTimes)) -->
+<!-- ## [1] "POSIX1t" "POSIXt" -->
+<!-- mode (as. POSIXIt (weddingTimes)) -->
+<!-- ## [1] "list" -->
+<!-- as. POSIXIt(weddingTimes, tz="GMT") -->
+<!-- ## [1] "2018-07-28 17:00:00 GMT" -->
+<!-- format (as.POSIXct(weddingTimes), tz="GMT", usetz=TRUE) -->
+<!-- ## [1] "2018-07-28 17:00:00 GMT" -->
+<!-- Sys. timezone () -->
+<!-- ## [1] "America/New_York" -->
+<!-- weddingTime="2018-7-28 17:00:00" -->
+<!-- as. POSIXct (weddingTime) -->
+<!-- ## [1] "2018-07-28 17:00:00 EDT" -->
+<!-- as. POSIXct (weddingTime, tz="GMT") -->
+<!-- ## [1] "2018-07-28 17:00:00 GMT" -->
+<!-- as.POSIXct(weddingTime)-as.POSIXct(weddingTime, tz= "GMT") -->
+<!-- ## Time difference of 4 hours -->
+<!-- x=Sys.time() -->
+<!-- × ## ALready in 'POSIXct' format -->
+<!-- ## [1] "2024-06-23 21:02:00 EDT" -->
+<!-- class (x) -->
+<!-- ## [1] "POSIXct" "POSIXt" -->
+<!-- unclass (x) -->
+<!-- ## [1] 1719190920 -->
+<!-- # POSIXLt object contains some useful metadata -->
+<!-- p = as. POSIXIt (X) -->
+<!-- names (unclass (p)) -->
+<!-- ## [1] "sec" "min" "hour" "mday" "mon" "year" "wday" "yday" -->
+<!-- ## [9] "isdst" "zone" "gmtoff" -->
+<!-- p$wday ## day of the week -->
+<!-- ## [1] 0 -->
+<!-- p$sec # 0-61: seconds -->
+<!-- ## [1] O.09983802 -->
+<!-- p$year #year since 1900 -->
+<!-- ## [1] 124 -->
+
+## Exercises
+
+### Exercise 1.
+
+Enter the data 85, 90, 78, 92, 88, 90, 89 into a variable grades using the function c() in R.
+
+### Exercise 2.
+
+Write an R code to create a sequence 1:4 using the function rep( with repeating 1 two times, 2 one
+time, 3 two times, and 4 one time.
+
+### Exercise 3.
+
+Write an R code to create a sequence 1:4 using the function rep() with repeating each element two
+times and the length of the sequence is 10.
+
+### Exercise 4.
+
+Write an R code to create a vector called states using Arizona, California, Texas, Las Vegas, Indiana,
+Alaska, and New Jersey, and another vector called code using AZ, CL, TA, LV, ID, AK, and NJ. Also,
+write an R code to concatenate the two vectors states and code with the separator -.
+
+### Exercise 5.
+
+Write an R code to create a vector called birdspecies based on the different species of birds RWBL
+(Red-winged blackbird), MODO (Mourning dove), AMRO (American robin), AMCL (American
+crow) and another vector called NumID as 1, 2, 3, 4, 5. Write an R code to combine these two vectors
+using the paste() function and separate the elements by _(underscore).
+
+### Exercise 6.
+
+(a) Write an R code to create a vector using the following sequence: 1, 4, 7, 10,13, 16, 19, 22, 25,
+28,31,34, 37, 40 and store it as A.
+(b) Write an R code to access the second and fourth elements of A.
+(c) Write an R code to access all elements of A except the first element.
+(d) Write an R code to extract the 11th through 14th elements A.
+
+### Exercise 7.
+
+Create the following sequences using :, seq, or rep as appropriate.
+(a) "b," '"b," 'b," "d," "d," "d," 'd"
+(b) 3,6,9,...,99
+(c) 1,2, 3, 4, 5, 6, 7, 8, 9, 10
+(d) 2,2, 3, 3, 3, 5, 5, 5, 6, 6, 7, 7, 7, 7
+(e) 2,3, 4, 5, 3, 2, 1
+
+### Exercise 8.
+
+Your cell phone bill varies from month to month. The monthly amount in dollars for the last year
+were 46, 33, 39, 37, 46, 30, 48, 32, 49, 35, 30, 48.
+(a) Write an R code to enter the data into a variable bill. Write an R code to find the total amount you
+spent last year on the cell phone.
+(b) Write an R code to find the smallest amount and largest amount you spent in a month.
+(c) Suppose the 46 was a mistake, it should be 42. Write an R code to fix this problem. Also, write
+an R code to find out how many months was the amount greater than $40.
+
+### Exercise 9.
+
+Write an R code to create the following sequences using the function seq(, rep(), or : as appropriate.
+
+- (a) -11, -8, ..., 1, 4, ...,13, 16
+- (b) 4, 9, 16, 25, 36, 49, 64, 81
+- (c) 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 6
+
+### Exercise 10.
+
+Consider the following objects
+- vec1=c(2, 6, 7, 8, 10, 13, 15, 20)
+- vec2=c("Bob," "John," "Sally," "Smith," "Sarah," "Ashley")
+- matl=matrix(c(12, 3, 4, 8), ncol=2, nrow=2)
+
+- (a) Write an R code to combine them into a list with names number=vec1, people=vec2, and ml=mat1, and call it mylist. Print mylist.
+- (b) Write an R code to replace the second element ("John") of the second component (people) of the mylist by "Michael."
+
+### Exercise 11.
+
+- (a) Write an R code to create a matrix A using the data 1, 5, -2, 1, 2, - 1, 3, 6, -3 with three rows. Print the matrix A.
+- (b) Write an R code to replace the third column of A with the sum of the second and third columns. Print the matrix A.
+
+### Exercise 12. (a) Write an R code to create three vectors x, y, and z using the following:
+3,5, 8, 5, 9, 6
+13, 9, 11, 8, 7, 5
+8, 11, 10, 13, 9, 5
+(b) Write an R code to create a matrix called M1 by putting the vectors x, y, and z into three columns.
+(c) Write an R code to extract the element of the first row and the third column of the matrix M1.
+
+### Exercise 13.
+
+Consider the following vectors:
+• height=c(181, 160, 174, 170, 172, 165, 161, 167, 164, NA, 162, 158, NA, 181, 180, 177,
+173, 178)
+• shoesize=c(44, 38, 42, 43, 43, 39, NA, 38, 39, NA, 37, 36, 42, NA, 43, NA, 41, 41)
+• gender=c("male," "female," "female," "male," "male," "female," "female," "female," "female,"
+"female," "female," "female," "male," "male," "male," "male," "male," "male")
+• population=c("kuopio," "kuopio," "kuopio," "kuopio," "kuopio," "kuopio," "kuopio," "tampere,"
+"tampere," "tampere," "tampere," "tampere," "tampere," "tampere," "tampere," "tampere,"
+"tampere," "tampere")
+(a) Write an R code to create a data frame from the above four vectors and name it as students.
+(b) Write an R code to count the number of missing values in the variable shoesize of the students
+data frame. Also, write an R code to find which values are missing in the variable "shoesize of
+the students" data frame.
+(c) Write an R code to extract all the rows with gender as male and population as tampere and sort
+all the values in descending order by height.
+
+### Exercise 14.
+
+Suppose you are a data analyst working with a sales dataset for a company.
+sales_data =c(120, 150, 100, 130, 160, 110, 140, 170, 115, 135, 175, 125, 145, 185, 135, 155, 195,
+145, 165, 205, 155, 175, 215, 165)
+Write an R code to create an array to store the quarterly sales (four quarters) data for three products
+(Product A, Product B, and Product C) over two years (Year 1 and Year 2).
+
+### Exercise 15.
+
+R has built in data set called mtcars.
+(a) Write an R code to add a column to mtcars called kmpl that contains the values of fuel efficiency, but in kilometers per liter. Note 1 mpg = 0.425 kmpl, so you can obtain these values by
+multiplying the values in the mpg column by 0.425. What is the median value of kmpl?
+(b) Write an R code to print the value in the eighth row and second column of this data frame mtcars.
+Also write an R code to print to the screen the value in the 17th position of the drat column.
+(c) The columns vs and am in the mtcars data set are binary (two possible values) categorical variables. Using the factor function convert the vs column to a factor, then change its level so that O
+is "no" and 1 is "yes." Do the same for am.
+(d) Write an R code to create a subset of cars that have yes for both vs and am and call the result
+SUB. Find the number of cars that meet the condition yes for both vs and am. What is the average
+value of mpg in this subset?
+(e) Write an R code to delete one by one the columns from this subset so that mpg, disp, vs, and am
+are the only columns remaining. Print to the screen this data frame, sorted on mpg from largest
+to smallest.
+(f) Write an R code to rename the column cyl to Cylinder in the mtcars data frame. Determine the
+value of mean(mtcars$Cylinder==4).
+
+### Exercise 16.
+
+Consider the painters data set from the MASS package. This data set contains information about the
+subjective assessment, on a O to 20 integer scale, of 54 classical painters. The painters were assessed
+on four characteristics: composition, drawing, color, and expression.
+(a) Write an R code to extract Painters from schools E or F sorted by Composition and then Drawing.
+(b) Write an R code to extract Painters with Expression less than five or greater than eight, sorted in
+decreasing order by Color.
+
+### Exercise 17.
+
+The price of hip replacement data from 15 hospitals is given here:
+10,500, 45,000, 74,000, NA, 83,500, 86,000, 38,200, NA, 44,300, 12,500, 55,700, 43,900, 71,900,
+NA, 62,000
+In this case, the value NA for data that was not available.
+(a) Write an R code to create a vector called hip_cost using the above hip replacement cost.
+(b) Write an R code that returns only the nonmissing values of the vector hip_cost.
+(c) Write an R program to count the number of missing values in hip_cost.
+(d) Write an R code to calculate the mean of hip_cost.
+(e) Write an R program that will replace the missing values with the value 20,000.
+
+## References
+
+Dalpiaz, D. (2020). Chapter 3: Data and programming. Applied Statistics with R. Chapman and Hall/CRC.
+Verzani, J. (2014). Using R for introductory statistics (2nd ed., chap. 2, p. 24). CRC Press.
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

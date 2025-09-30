@@ -1,0 +1,1300 @@
+---
+title: "Importing and Manipulating Data"
+author: "Ryan Hammang"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## 2.1 Importing Data From External File
+Before analyzing data in R, first, it must be imported from an external file. R can import data from various
+file types and sources using additional packages, such as data from:
+• comma-separated value (csv) files
+• Excel files
+• tab-delimited files
+• fixed width files
+• databases (e.g., MySQL databases)
+• data formats used by other statistical programs such as SAS (.sas7bdat), SPSS (.sav), or Stata (.dta).
+R has various ways of reading data stored in a file. Here, we will focus on the most commonly used file types
+by using some publicly available datasets. To facilitate importing, RStudio provides user-friendly options to
+import datasets via a menu:
+1. File > Import Dataset > From Text (readr) for csv files.
+2. File > Import Dataset > From Excel for Excel files.
+3. File > Import Dataset > From SPSS, Stata, or SAS for datasets from other statistical software.
+2.2 Working Directory
+The working directory in R acts as the "home base" for file operations. When accessing a file, R searches in
+the working directory by default unless a full path is provided
+To set the working directory in RStudio:
+• Navigate Session > Set Working Directory > Choose Directory. This will set the working directory
+to the directory that you have chosen.
+• Alternatively, use the setwd() function to programmatically set the working directory, specifying the
+folder path as an argument.
+
+2.3 Importing Data Using R Functions
+The standard commands for importing data in R are as follows:
+• read.table is used for data with columns separated by spaces.
+• read.delim is used for data with columns separated by tabs.
+• read.csv is used for data with columns separated by commas.
+The read.table() function is the easiest way to get data into R and is recommended over most other methods.
+• Basic syntax is read.table(file= "filename"), but many useful optional arguments (given here with
+default value).
+• header=FALSE determines whether the column names are read from the first line of the input file.
+• as.is/stringsAsFactors—logical options to control whether character variables are coerced to factors.
+• colClasses —a vector of classes such as 'numeric,' 'factor,' 'Date,' and others. Note that dates must
+be in yyyy-mm-dd or yyyy/mm/dd for coercion to a Date object to work. If not in that format, read
+data as character values and then convert to a date (more on this later). The colClasses option in read.
+table( takes a character vector of classes to assign to the columns to be read in.
+- Valid classes that can be assigned are 'numeric,' 'character,' 'factor,' 'Date,' and a few others.
+- If colClasses is omitted, all columns with numeric values are given a class of 'numeric' or
+'integer,' and all columns with character values are, by default, turned into factors.
+• colnames—a vector of column names (e.g., if header=FALSE).
+• row.names—a vector of row names or a column in the input file to use for row names. Row names
+of 1, 2, 3, ... are used by default.
+• na.strings= 'NA'—specify an alternate character string to denote a missing value.
+• skip=0—the number of initial rows in the input file to skip before reading data (or the header).
+• sep= ''—the delimiter between the values of distinct variables. ' denotes any white space including
+blanks, tabs, new lines, and carriage returns.
+• Reading comma-delimited (.csv) or tab-delimited files can be done by setting sep=', ' or sep= It',
+respectively.
+• However, there are two functions with these values of sep that are identical to read.table() except for
+the defaults for certain arguments:
+- read.csv()—read.csv files with the defaults header=TRUE and sep=', "}
+- read.delim()—reads tab-delimited files with the defaults header=TRUE and sep= 'It'
+For example, the Student Survey data is in csv format. Download it and then open it with a text editor (right
+click > open with > WordPad). Normally, you would open this file in Excel or other spreadsheet. Excel
+automatically detects that it is a csv file and opens it in column format. The point of opening it in the text
+editor is so that you can see that it is comma separated. In order to open the file in R, you will need to know
+what its format is. csvs are the most common, presumably because commas are clearer and less ambiguous
+than spaces or tabs.
+2.4 Importing Data Files
+studentsurveydata=read.csv("StudentSurvey.csv")
+head (studentsurveydata) ## to Look at the first few Lines of a data set
+## Year Gender Smoke Award HigherSAT Exercise TV Height Weight Siblings
+F1 Senior M No Olympic Math 10 1 71 180 4
+## : 2 Sophomore F Yes Academy Math 4 7 66 120 2
+## 3 FirstYear M No Nobel Math 14 5 72 208 2
+## 4 Junior M No Nobel Math 3 1 63 110 1
+## 5 Sophomore F No Nobel Verbal 3 3 65 150 1
+## 6 Sophomore F No Nobel Verbal 5 4 65 114 2
+
+## BirthOrder VerbalSAT MathSAT SAT GPA Pulse Piercings
+## 1 4 540 670 1210 3.13 54 0
+## 2 2 520 630 1150 2.50 66 3
+## 3 1 550 560 1110 2.55 130
+## 4 1 490 630 1120 3.10 78
+## 5 1 720 450 1170 2.70 40 6
+## 6 2 600 550 1150 3.20 80 4
+Before we move on, let's do calculate simple descriptive statistics for this data:
+summary (studentsurveydata)
+## Year Gender Smoke Award
+## Length: 362 Length: 362 Length: 362 Length: 362
+## Class : character Class : character Class : character Class : character
+## Mode: character Mode : character Mode : character Mode : character
+##
+##
+##
+##
+## HigherSAT Exercise TV Height
+## Length: 362 Min. : 0.000 Min. : 0.000 Min. :59.00
+## Class: character Ist Qu.: 5.000 1st Qu.: 3.000 1st Qu.: 65.00
+## Mode : character Median : 8.000 Median 5.000 Median :68.00
+## Mean : 9.054 Mean : 6.504 Mean :68.42
+## 3rd Qu.: 12.000 3rd Qu.: 9.000 3rd Qu.: 71.00
+## Max. :40.000 Max. :40.000 Max. :83.00
+## NA'S :1 NA's : 1 NA's :7
+## Weight Siblings Birthorder VerbalSAT MathSAT
+## Min. : 95.0 Min. :0.000 Min. :1.00 Min.: 390.0 Min. :400.0
+## 1st Qu. :138.0 1st Qu.: 1.000 1st Qu.: 1.00 1st Qu.: 550.0 1st Qu.: 560.0
+## Median :155.0 Median :1.000 Median :2.00 Median :600.0 Median :610.0
+## Mean :159.8 Mean :1.727 Mean : 1.83 Mean : 594.2 Mean :609.4
+## 3ra Qu. :180.0 3rd Qu.: 2.000 3rd Qu.: 2.00 3rd Qu.:640.0 3rd Qu.: 650.0
+## Max. : 275.0 Max. :8.000 Max. :8.00 Max. :800.0 Max. : 800.0
+## NA's : 5 NA's : 3
+## SAT GPA Pulse Piercings
+## Min. : 800 Min. :2.000 Min. : 35.00 Min. : 0.000
+## 1st Qu. :1130 1st Qu.:2.900 1st Qu.: 62.00 Ist Qu.: 0.000
+## Median :1200 Median :3.200 Median : 70.00 Median : 0.000
+## Mean :1204 Mean :3.158 Mean : 69.57 Mean : 1.673
+## 3rd Qu.:1270 3rd Qu.:3.400 3rd Qu.: 77.75 3rd Qu.: 3.000
+## Max. :1550 Max. :4.000 Max. :130.00 Max• :10.000
+## NA's :17 NAS
+
+Let's break down some individual variables. The function table) is used to see a frequency table. The table
+command takes categorical data and counts the number in each category:
+table (studentsurveydatasAward)
+##
+## : Academy Nobel Olympic
+## 31 149 182
+
+table(studentsurveydata$Smoke)
+##
+## No Yes
+## 319 43
+
+Or, if we would rather have percentages, we can divide by the number of data points and multiply with 100.
+table(studentsurveydata$Award)/nrow(studentsurveydata) *100
+##
+## Academy Nobel Olympic
+## 8.563536 41.160221 50.276243
+
+Example 1. The data employee.txt that contains information about four employees in a company, showing
+their department, employment status, performance score, salary, and group assignment for a company-wide
+training program. Write an R code to import this data using the function read. table().
+employee = read.table("employee.txt", header=TRUE, na.strings="."
+colClasses=c ("character" , "factor", "factor",
+"numeric" "numeric" , "character"))
+employee
+## Employee_ID Department Status Performance_Score Salary Training_Group
+## E001 HR Active 85 55000 Group
+## E002 IT Inactive 92 72000 Group
+## E003 Sales < NA> 78 48000 Group A
+## E004 Marketing < NA> 88 59000 Group C
+str (employee)
+## 'data. frame' : 4 obs. of 6 variables:
+## $ Employee_ID : Factor w/ 4 levels "HR" , "IT" ' "Marketing" ，..： 1 2 4 3
+## $ Department : Factor w/ 2 levels "Active" , "Inactive": 1 2 NA NA
+## $ Status : num 85 92 78 88
+## $ Performance_Score: num 55000 72000 48000 59000
+## $ Salary : chr "Group" "Group" "Group" "Group"
+## $ Training_Group : chr "A" "B" "A" "C"
+
+Example 2. Suppose the data file doesn't have a row with the variable names. In this case, we can pass a vec-
+tor of column names to read.table(). As an example, the cigarette data are in a file called cigarettes, which
+looks like this. Write an R code to import this data in R using a suitable function.
+cigData=read.table("cigarettes.txt" , col. names=c("Brand", "Tar" ', "Nicotine", "Weight", "CO"),
+row.names=1)
+str (cigData)
+## 'data.frame': 25 obs. of 4 variables:
+## $ Tar : num 14.1 16 29.8 8 4.1 15 8.8 12.4 16.6 14.9...
+
+## $ Nicotine: num 0.86 1.06 2.03 0.67 0.4 1.04 0.76 0.95 1.12 1.02
+## $ Weight: num 0.985 1.094 1.165 0.928 0.946 ...
+## $ CO : num 13.6 16.6 23.5 10.2 5.4 15 9 12.3 16.3 15.4 ...
+
+Example 3. In this exercise, we read data from movieweekend. First, read the documentation file mov-
+ieweekend description. You will find these files in the Data Files folder, and you can download them to
+your computer. This is a tab-delimited text file. Write an R code to import this data in R using a suitable
+function.
+Run the following command that creates movieW. Does it work? Explain what went wrong.
+Change the previous call to read. delim() so that it reads the date variable into a variable called chDate
+(not date) which is a character variable. We will then create a date variable from chDate. This step
+requires you to change one variable in the col.names = argument and one element of the colClasses =
+argument.
+
+moview = read.delim("movieweekend.txt",
+header=FALSE,skip=1,col.names=c("movieID", "movie", "weekendID",
+"receiptsPerTheater", "chDate"),
+colClasses=c("numeric", "character" , "numeric", "numeric", "character"))
+
+Now, check the structure of movieW with the str() function.
+str (moview)
+## 'data.frame': 1292 obs. of 5 variables:
+## $ movieID : num 1111111111….
+## $ movie : chr "A Beautiful Mind" "A Beautiful Mind" "A Beautiful Mind"
+"A Beautiful Mind" ..・
+## $ weekendID : num 1 2 3 4 5 6 7 8 9 10
+...
+## $ receiptsPerTheater: num 701 14820 8940 6850 5280
+## • $ chDate : chr "12/21/2001" "12/28/2001" "1/4/2002" "1/11/2002" ...
+
+• read.fwf(—like read.table() for fixed width formatted data. If data are aligned in columns of fixed
+width, we can use read.fwf() (for fixed width format data). read.fwf( calls read.table() to do
+much of its work, and the functions have similar syntax, but read.fwf() has one extra argument:
+widths.
+• widths—takes a vector of integers that specify how many columns to read (positive integers) for each
+variable and how many columns to skip (negative integers) to skip between variables.
+• For example, widths=c(4,-2,3,- 1,2) tells R:
+-read the 1st variable from columns 1-4, then skip 2 columns to column 7.
+-Then read the 2nd variable from columns 7-9 and skip 1 column to column 11.
+-Finally, read columns 11-12 into variable 3.
+
+Example 4. Consider an example to read the data from televisions. dat.txt, which contains data on the abun-
+dance of televisions and doctors relative to the population size for 40 countries. Note that some country
+names contain spaces and some variables are missing, which is denoted by blank spaces in the data file.
+Variable names and the columns in which they can be found in this file are as follows:
+• # 1-15 Country
+• # 23-26 Life expectancy
+• # 29-33 People per television
+• #36-40 People per physician
+• # 43-44 Female life expectancy
+• # 47-48 Male life expectancy
+Write an R code to import this data in R using a suitable function.
+tvData=read.fwf(file="televisions.dat.txt", widths=c(15,-7,4,- 2,5, - 2,5, - 2,2, - 2,2),
+col. names=c("Country", "lifeExpect", "popPerTV", "popPerMD", "femLifeExpect",
+"maleLifeExpect"))
+head (tvData)
+## Country lifeExpect popPer TV popPerMD femLifeExpect maleLifeExpect
+## 1 Argentina 70.5 4.0 370 74 67
+## 2 Bangladesh 53.5 315.0 6166 53 54
+## 3 Brazil 65.0 4.0 684 68 62
+## 4 Canada 76.5 1.7 449 80 73
+## 5 China 70.0 8.0 643 72 68
+## 6 Colombia 71.0 5.6 1551 74 68
+Example 5. Consider a data file called quake that contains three measures related to earthquakes. Write an
+R code to import this data using the function read.table().
+quake=read.table("quake.txt" , header=TRUE)
+quake
+## magnitude length duration
+## 7.8 360 130
+## 7.7 400 110
+7.5 75 27
+7.3 70 24
+5 7.0 40 7
+6.9 50 15
+6.7 16 8
+## 6.7 14
+9 6.6 23 15
+## 10 6.5 25
+## 11 6.4 30 3
+## 12 6.4 15 5
+## 13 6.1 15 5
+## 14 5.9 20 4
+## 15 5.9
+## 16 5.8
+
+2.5 Importing Data With Tidyverse
+2.5.1 Tidyverse
+The tidyverse is an essential collection of R packages for modern data analysis. It provides a cohesive set of
+packages that share a consistent philosophy, grammar, and data structure, which makes data analysis in R
+more intuitive and streamlined. The point of the tidyverse is to provide a cohesive set of packages that per-
+form key functions of data analysis with a consistent format that is well-constructed for modern data analysis.
+The tidyverse includes popular packages such as ggplot2 for data visualization, dplyr for data manipulation,
+and readr for data importing.
+You can install all of the tidyverse packages by installing the tidyverse package. Just go to the Tools menu,
+click Install Packages, ..., and then type tidyverse under packages.
+In the tidyverse, data frames are replaced with tibbles. The following text is adapted from the book:
+2.5.2 Introduction to Tibbles
+In R, a tibble is a modern take on data frames provided by the tibble package. It was added to the R language
+by Hadley Wickham. Tibbles are designed to make data manipulation easier and more efficient. Tibbles
+are data frames, but they tweak some older behaviors to make life a little easier. R is an old language, and
+some things that were useful 10 or 20 years ago now get in your way. It's difficult to change base R without
+breaking the existing code, so most innovation occurs in packages. Here, we will describe the tibble package,
+which provides opinionated data frames that make working in the tidyverse a little easier.
+The key features of tibbles include:
+• Automatic type detection without converting strings to factors.
+• No automatic creation of row names.
+• Enhanced print methods for displaying data.
+If this chapter leaves you wanting to learn more about tibbles, you might enjoy vignette().
+2.5.3 Creating Tibbles
+Next, we'll explore the tibble package, part of the core tidyverse. First, we must load the tidyverse packages:
+library (tidyverse)
+## - Attaching core tidyverse packages - tidyverse 2.0.0 —
+## V dplyr 1.1.4 v readr 2.1.5
+## ~ forcats 1.0.0 V stringr 1.5.1
+## / ggplot2 3.4.4 • tibble 3.2.1
+## Vlubridate 1.9.3 v tidyr 1.3.1
+## V purrr 1.0.2
+## — Conflicts — tidyverse_conflicts() —
+## Xdplyr::filter() masks stats:: filter ()
+Xdplyr: :lag() masks stats:: lag()
+## i Use the conflicted package (‹http://conflicted.r-lib.org/>) to force all conflicts to
+become errors
+
+Tibbles can be created using as_tibble() to convert the existing data frames or with the tibble() function to cre-
+ate new data structures from individual vectors. Here's how you can convert an existing data frame to a tibble:
+as_tibble(studentsurveydata)
+## # A tibble: 362 × 17
+## Year Gender Smoke Award HigherSAT Exercise TV Height Weight Siblings
+## ‹chry ‹chry < chr> ‹chr> < chr> ‹dbl> ‹int> ‹ int> < int> < int›
+## 1 Senior M No Olymp... Math 10 1 71 180 4
+## 2 Sophomore F Yes Acade... Math 4 7 66 120 2
+## FirstYear M No Nobel Math 14 5 72 208 2
+## 4 Junior No Nobel Math 3 1 63 110 1
+## 5 Sophomore F No Nobel Verbal 3 3 65 150 1
+## 6 Sophomore F No Nobel Verbal 5 4 65 114 2
+## 7 FirstYear F No Olymp... Math 10 10 66 128 1
+## 8 Sophomore M No Olymp... Math 13 8 74 235 1
+## 9 Junior F No Nobel Verbal 3 6 61 NA 2
+## 10 FirstYear F No Nobel Math 12 1 60 115
+## # i 352 more rows
+## : # i 7 more variables: Birthorder ‹int›, VerbalSAT ‹int›, MathSAT ‹int›,
+## # SAT ‹int›, GPA ‹dbl›, Pulse ‹int›, Piercings ‹int>
+
+You can create a new tibble from individual vectors with tibble(). The tibble() will automatically recycle
+inputs of length 1 and allows you to refer to variables that you just created, as shown below.
+tibble (x = 1:5, y = 1, z = x 2 + y)
+## # A tibble: 5 × 3
+##
+## < int> ‹dbl> <dbl>
+## 1 1 1 2
+## 2 1 5
+## 3 1 10
+## 4 4 1 17
+## 5 5 1 26
+
+If you're already familiar with data.frame(), note that tibble() does much less: it never changes the type of
+the inputs (e.g., it never converts strings to factors!), it never changes the names of variables, and it never
+creates row names.
+It's possible for a tibble to have column names that are not valid R variable names, aka nonsyntactic names.
+For example, they might not start with a letter, or they might contain unusual characters like a space. To refer
+to these variables, you need to surround them with backticks.
+tb = tibble(:) = "smile", " ' = "space", 2000" = "number")
+tb
+## # A tibble: 1 × 3
+## ' 2000"
+## ‹chry ‹chry ‹chry
+## 1 smile space number
+
+You'll also need the backticks when working with these variables in other packages, such as ggplot2, dplyr,
+and tidyr.
+Another way to create a tibble is with tribble, short for transposed tibble. The tribble() is customized for
+data entry in code: column headings are defined by formulas (i.e., they start with ~), and entries are separated
+by commas. This makes it possible to lay out small amounts of data in an easy-to-read form.
+tribble(
+~X, ~y, ~Z,
+#--/--/----
+"a" 2, 3.6,
+"b" , 1, 8.5
+)
+## # A tibble: 2 × 3
+##
+## ‹chr> < dbl>
+‹db]}
+## 1 a 2 3.6
+## 2 b 1 8.5
+
+Here, comment (the line starting with #) to make it really clear where the header is.
+2.5.4 Tibbles Versus data.frame
+There are two main differences in the usage of a tibble versus a classic data.frame: printing and subsetting.
+2.5.4.1 Printing Tibbles
+Tibbles have a refined print method that shows only the first 10 rows and all the columns that fit on screen.
+This makes it much easier to work with large data.
+Consider the StudentSurvey data, which has 17 columns. In the code below, I import it as the data frame
+studentsurveydata and then also create a tibble studentsurveydata_t for the same data. Try printing the two by
+typing their name at the cursor. The data frame studentsurveydata prints all of the 17 columns to the screen,
+which is useless output. The tibble studentsurveydata_t prints only the first 10 columns and summarizes the
+rest. This is much more useful.
+
+studentsurveydata=read.csv("StudentSurvey.csv")
+studentsurveydata_t=as_tibble(studentsurveydata)
+#studentsurveydata # I have commented this out so that it doesn't do it in the notes.
+studentsurveydata_t
+## # A tibble: 362 × 17
+## Year Gender Smoke Award HigherSAT Exercise TV Height Weight Siblings
+## ‹chr> ‹chry ‹chry ‹chr> ‹chry ‹dbl› ‹ int› ‹int> ‹ int› ‹int>
+## 1 Senior M No Olymp... Math 10 1 71 180 4
+## 2 Sophomore F Yes Acade... Math 4 7 66 120 2
+## 3 FirstYear M NO Nobel Math 14 5 72 208 2
+## 4 Junior M NO Nobel Math 3 1 63 110 1
+## 5 Sophomore F No Nobel Verbal 3 3 65 150 1
+## 6 Sophomore F No Nobel Verbal 5 4 65 114 2
+## 7 FirstYear F No Olymp... Math 10 10 66 128 1
+## 8 Sophomore M No Olymp... Math 13 8 74 235 1
+
+## 9 Junior No Nobel Verbal 3 6 61 NA 2
+## 10 FirstYear F No Nobel Math 12 1 60 115
+## # i 352 more rows
+## # i 7 more variables: BirthOrder ‹int›, VerbalSAT ‹int›, MathSAT ‹int›,
+## # SAT ‹int›, GPA ‹dbl›, Pulse ‹int›, Piercings ‹int›
+
+In addition to its name, each column reports its type, a nice feature borrowed from str).
+Tibbles are designed so that you don't accidentally overwhelm your console when you print large data frames.
+However, sometimes, you need more output than the default display. There are a few options that can help.
+First, you can explicitly print( the data frame and control the number of rows (n) and the width of the dis-
+play. width = Inf will display all columns:
+print(studentsurveydata_t, n=10,width=Inf)
+## # A tibble: 362 × 17
+## Year Gender Smoke Award HigherSAT Exercise TV Height Weight
+## ‹chr> ‹chr> ‹chry ‹chry ‹chr> ‹dbl› ‹int› ‹int› <int>
+## 1 Senior M No Olympic Math 10 1 71 180
+## 2 Sophomore F Yes Academy Math 4 7 66 120
+## 3 FirstYear M No Nobel Math 14 5 72 208
+## 4 Junior M No Nobel Math 3 1 63 110
+## 5 Sophomore F No Nobel Verbal 3 3 65 150
+## 6 Sophomore F No Nobel Verbal 5 4 65 114
+## 7 FirstYear F No Olympic Math 10 10 66 128
+## 8 Sophomore M No Olympic Math 13 8 74 235
+## 9 Junior F No Nobel Verbal 3 6 61 NA
+## 10 FirstYear F No Nobel Math 12 1 60 115
+## Siblings BirthOrder VerbalSAT MathSAT GPA Pulse Piercings
+## <int> ‹int› ‹int> :db へ ‹int>
+## 1 4 4 540 3.13 54
+## 2 2 520 2.5 66 3
+## 3 2 1 550 2.55
+## 4 1 1 490 3.1 78
+## 5 1 1 720 2.7 40 6
+## 6 2 2 600 3.2 80 4
+## 7 1 1 640 2.77 94 8
+## 8 1 1 660 3.3 77 0
+## 9 2 2 550 2.8 60 7
+## 10 7 8 670 1370 3.7 94 2
+## # i 352 more rows
+
+The width option sets the width of the output. If you set it to a numeric value, it apparently determines the
+width of the output in number of characters (or possibly some other unit). I have set the above to not actually
+execute the command because it would pollute my pdf with pages of output!
+You can also control the default print behavior by setting options:
+• options(tibble.print_max = n, tibble.print_min = m): if more than n rows, print only m rows. Use
+options(tibble.print_min = Inf) to always show all rows.
+• Use options(tibble.width = Inf) to always print all columns, regardless of the width of the screen.
+You can see a complete list of options by looking at the package help with package? tibble.
+
+A final option is to use RStudio's built-in data viewer to get a scrollable view of the complete dataset. This is
+also often useful at the end of a long chain of manipulations.
+View (studentsurveydata_t)
+2.5.4.2 Subsetting
+Another difference between data frames and tibbles is in subsetting—that is, extracting subsets of data frames.
+We will return to this topic once we have talked about subsetting.
+2.5.4.3 Interacting with Older Code
+Some older functions don't work with tibbles. If you encounter one of these functions, use as.data.frame()
+to turn a tibble back to a data.frame:
+class(as.data.frame(tb))
+## [1] "data.frame"
+
+The main reason that some older functions don't work well with tibble is due to differences in the behavior of
+the [ function. With base R data frames, using [ can sometimes return a data frame and other times return a
+vector. However, with tibbles, the [ function always returns another tibble. While we often use dplyr:: filter(
+and dplyr::select) to solve subsetting problems more clearly, understanding this behavior of the [ function is
+still helpful when working with older code.
+2.6 Reading Data From Excel Files
+There are several packages in R for reading data from Excel files:
+• xIsx package: this package is used for reading Excel files from Excel 2007 and older formats. To
+import data, use the read.xlsx() function.
+• readxl package: this package supports both the older xls format and the modern xlsx format. The
+read_excel() function can be used to read Excel files. The readxl package functions are also accessible
+through RStudio's "Import Dataset" tool.
+2.7 Importing Data With readr
+The readr package is part of the core tidyverse and provides functions for loading flat files into R. Here are
+some key functions from the readr package:
+suppressMessages(library(tidyverse))
+The readr package provides faster versions of the functions listed above (and related functions).
+readr supports seven file formats with seven read_ functions:
+• read_csv): comma-separated (csv) files; read. _ csv20) reads semicolon-separated files (common in
+countries where, is used as the decimal place)
+• read_tsv): tab-separated files
+
+• read_delim (): general-delimited files
+• read_fwf(): fixed width files
+• read_table): tabular files where columns are separated by white space.
+• read_log(): web log files.
+These functions all have similar syntax: once you've mastered one, you can use the others with ease. For the
+rest of this chapter, we'll focus on read_csv). Not only are csv files one of the most common forms of data
+storage, but once you understand read_csv), you can easily apply your knowledge to all the other functions
+in readr.
+employee_t=read_table("employee.txt", na=".")
+##
+## — Column specification
+## cols(
+## Employee_ID = col_character(),
+## Department = col_character(),
+## Status = col_character(),
+## Performance_Score = col_double(),
+## Salary = col_double(),
+## Training_Group = col_character ()
+## )
+
+When you run read_table), it prints out a column specification that gives the name and type of each column.
+That's an important part of readr, which we'll come back to in parsing a file.
+2.7.1 Why Use readr Functions Instead of Base R?
+Compared to functions such as read.csv() from base R, readr functions offer several advantages:
+• They are typically much faster (~10x) than their base equivalents. Long-running jobs have a progress
+bar, so you can see what's happening. If you're looking for raw speed, try data.table: fread(). It
+doesn't fit quite so well into the tidyverse, but it can be quite a bit faster.
+• They produce tibbles, and they don't convert character vectors to factors, use row names, or munge
+the column names. These are common sources of frustration with the base R functions.
+• They are more reproducible. Base R functions inherit some behavior from your operating system
+and environment variables, so import code that works on your computer might not work on someone
+else's.
+
+2.8 Exporting Data From R
+Here are some commonly used functions for exporting data:
+• write.table() and write.csv() write data frames to plain text and comma-delimited files. write_
+delim) in readr package offers a faster alternative.
+• write.foreign() in foreign package writes plain text data file and a code file to tell SAS/SPSS/Stata
+how to read it.
+• sink() function redirects output—for example, to a file.
+
+2.9 Working With Dates and Times in Data Frames
+Functions such as read.table() can automatically convert values formatted as yyyy-mm-dd or yyyy/mm/dd
+to the "Date" class. For other formats, it is recommended to read the values as characters and then convert
+them using as.Date():
+Example 6.
+fedHdays24=read.table(header=FALSE, colClasses=c("Date" , "character"),
+col.names=c("holDate", "holName"), sep=";", quote=""
+2024-01-01; New Year's Day
+2024-01-15;Birthday of Martin Luther King, Jr.
+2024-02-19; Washington's Birthday
+2024-05-27; Memorial Day
+2024-06-19;Juneteenth National Independence Day
+2024-07-04; Independence Day
+2024-09-02; Labor Day
+2024-10-14;Columbus Day
+2024-11-11; Veterans Day
+2024-11-28; Thanksgiving Day
+2024-12-25; Christmas Day
+")
+head (fedHdays24, 3)
+## holDate holName
+## 1 2024-01-01 New Year's Day
+## 2 2024-01-15 Birthday of Martin Luther King, Jr.
+## 3 2024-02-19 Washington's Birthday
+
+2.10 Data Manipulation Using dplyr
+2.10.1 What Is dplyr?
+The package dplyr is a fairly new (2014) package that tries to provide easy tools for the most common data
+manipulation tasks. It is built to work directly with tibbles. The thinking behind it was largely inspired by
+the package plyr, which has been in use for some time but suffered from being slow in some cases. dplyr
+addresses this by porting much of the computation to Ct+.
+While bracket subsetting can be useful, it often becomes cumbersome and hard to read, especially for com-
+plex operations. dplyr simplifies tabular data manipulation and integrates well with tidyr, which facilitates
+quick conversion between different data formats for plotting and analysis. It offers a grammar of data manip-
+ulation with a consistent set of verbs to tackle common data challenges.
+The tidyverse package acts as an "umbrella package," installing tidyr, dplyr, and other essential packages
+for data analysis, such as ggplot2 and tibble.
+The tidyverse package in R aims to address three common issues in data analysis:
+• Traditional base R functions can have inconsistent naming conventions and syntaxes, making it
+difficult for users to remember and use them efficiently. The tidyverse provides a consistent
+set of functions with clear and intuitive naming conventions. For example, functions in dplyr
+(e.g., filter(), select), and mutate()) follow a predictable pattern that makes them easier to learn
+and use.
+
+• Base R functions often require nonstandard evaluation, where variable names are treated as strings,
+leading to complicated and error-prone code. Tidyverse packages, especially dplyr, utilize tidy
+evaluation principles. This allows for more straightforward and readable code by directly referencing
+variable names within functions.
+• Data manipulation in base R can be verbose and challenging to read, particularly for complex
+operations involving multiple steps. The tidyverse simplifies and streamlines data manipulation tasks
+through a series of pipeable functions (%> %) that can be combined into clear and concise workflows.
+This makes the code more readable and maintainable.
+2.10.2 dplyr Basics
+In this part, we will explore some of the most common dplyr functions that allow us to solve the majority of
+our data manipulation challenges:
+• select: subset columns
+• filter(): subset rows on conditions
+• mutate(): create new columns by using information from other columns
+• group_by and summarise: create summary statistics on grouped data
+• arrange(): sort results
+• count): count discrete values.
+2.10.3 Selecting Columns and Filtering Rows
+We are investigating the on-time data for a random sample of flights that departed NYC (i.e., JFK, LGA, or
+EWR) in 2013. The dataset is from the nycflights13 package in R. The variable description of this dataset is
+given below:
+Column Description
+• year: year of the flight.
+• month: month of the flight.
+• day: day of the flight.
+• dep_time: departure time (in HHMM).
+• sched_dep_time: scheduled departure time.
+• dep_delay: departure delay in minutes.
+• arr_time: arrival time (in HHMM).
+• sched_arr_time: scheduled arrival time.
+• arr_delay: arrival delay in minutes.
+• carrier: airline carrier code.
+• flight: flight number.
+• tailnum: tail number of the aircraft.
+• origin: origin airport code.
+• dest: destination airport code.
+• air_time: flight time in minutes.
+• distance: distance flown in miles.
+• hour: hour of departure.
+• minute: minute of departure.
+
+suppressMessages (library(tidyverse))
+library(nycflights13)
+glimpse (flights)
+## ROWS: 336,776
+## Columns: 19
+## $ year ‹int> 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2.
+## $ month ‹int › 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1..
+## $ day ‹int › 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.
+## $ dep_time < int› 517, 533, 542, 544, 554, 554, 555, 557, 557, 558, 558, ...
+## $ sched_dep_time ‹int> 515, 529, 540, 545, 600, 558, 600, 600, 600, 600, 600, ...
+## $ dep_delay <dbl> 2, 4, 2, -1, -6, -4, -5, -3, -3, -2, -2, -2, -2, -2, -1...
+## $ arr_time ‹int> 830, 850, 923, 1004, 812, 740, 913, 709, 838, 753, 849,...
+## $ sched_arr_time ‹int> 819, 830, 850, 1022, 837, 728, 854, 723, 846, 745, 851,...
+## $ arr_delay ‹dbl> 11, 20, 33, -18, -25, 12, 19, -14, -8, 8, -2, -3, 7, -1...
+## $ carrier ‹chr› "UA", "UA", "AA", "B6", "DL" ', "UA", "B6" ', "EV" , "B6",
+## $ flight ‹int> 1545, 1714, 1141, 725, 461, 1696, 507, 5708, 79, 301, 4.
+## $ tailnum ‹chr› "N14228", "N24211" , "N619AA" , "N804JB" "N668DN", "N394...
+## $ origin ‹ chr> "EWR", "LGA", "JFK", "JFK", "LGA", "EWR", "EWR", "LGA" ... و
+## $ dest ‹chry "IAH" , "IAH" ", "MIA", "BQN", "ATL", "ORD", "FLL", "IAD",...
+## $ air_time <dbl> 227, 227, 160, 183, 116, 150, 158, 53, 140, 138, 149, 1...
+## $ distance <dbl> 1400, 1416, 1089, 1576, 762, 719, 1065, 229, 944, 733, ...
+## $ hour <dbl> 5, 5, 5, 5, 6, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 6, 6, 6...
+## $ minute ‹dbl > 15, 29, 40, 45, 0, 58, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59, 0...
+## $ time_hour ‹dttm> 2013-01-01 05:00:00, 2013-01-01 05:00:00, 2013-01-01 0...
+Choosing Columns: select() and rename()
+The select) function allows us to choose specific columns from the data frame. The first argument to this
+function is the data frame flights, and the subsequent arguments are the columns to keep.
+select(flights, year, month, day, dep_delay, arr_delay, distance)
+## # A tibble: 336,776 × 6
+## year month ay •Pde H ay 斗 an ce
+## ‹int› ‹int› ‹int› ‹dbl>
+## 1 2013 1 1 2 11 1400
+## 2 2013 1 1 4 20 1416
+## 3 2013 1 1 2 33 1089
+## 4 2013 1 - 1 -18 1576
+## 2013 1 1 - 6 - 25 762
+## 2013 1 1 -4 12 719
+## 2013 1 1 - 5 19 1065
+## 2013 1 1 - 3 -14 229
+## 9 2013 1 1 - 3 - 8 944
+## 10 2013 1 1 - 2 8 733
+## # 336,766 more rows
+select(flights, -arr_delay, -dep_delay) ## select all columns except certain ones
+## # A tibble: 336,776 × 17
+## year month day dep_time sched _dep_time arr_time sched _arr_time carrier
+## ‹int› ‹int› ‹int> ‹int> ‹int> < int› ‹ chr›
+## 1 2013 1 1 517 819 UA
+## 2013 1 1 533 529 850 830 UA
+## 2013 1 1 542 540 923 850 AA
+## 2013 1 1 544 545 1004 1022 B6
+## 2013 1 554 600 812 837 DL
+
+## 6 2013 1 1 554 558 740 728 UA
+## 7 2013 1 1 555 600 913 854 B6
+## 8 2013 1 1 557 600 709 723 EV
+## 9 2013 1 1 557 600 838 846 B6
+336,766 more rows
+9 more variables: flight ‹int›, tailnum ‹chr›, origin ‹chr›, dest ‹chr›,
+air_time ‹dbl›, distance ‹ dbl›, hour ‹dbl›, minute ‹dbl›, time_hour ‹ dttm>
+# hide a range of columns
+select(flights, - (dep_time: time_hour))
+## # A tibble: 336,776 x
+## year month day
+## ‹int› ‹int› ‹int›
+## 1 2013 1 1
+## 2 2013 1 1
+## 3 2013 1 1
+## 4 2013 1 1
+## 5 2013 1 1
+## 6 2013 1 1
+## 7 2013 1 1
+## 8 2013 1 1
+## 9 2013 1 1
+## 10 2013 1 1
+## # • 336, 766 more rows
+
+Functions Inside select()
+You can also use helper functions within select) to select groups of variables:
+• starts_with("X"): every name that starts with "X"
+ends_with("X"): every name that ends with "X"
+• contains("X"): every name that contains "X"
+#select columns that starts with dep
+select (flights, starts_with("dep"))
+## # A tibble: 336, 776 × 2
+## dep_time dep_delay
+## ‹int> <abl>
+## 1 517 2
+## 2 533 4
+## 3 542 2
+## 4 544 - 1
+## 5 554 - 6
+## 6 554 - 4
+## 7 555 - 5
+## 8 557 - 3
+## 9 557 - 3
+## 10 558 - 2
+## # 336,766 more rows
+
+#select columns that ends with time
+select (flights, ends_with "time"))
+## # A tibble: 336,776 × 5
+## dep_time sched_dep_time arr_time sched_arr_time air_time
+## ‹int> ‹int> ‹int> ‹int› < dbl>
+## 1 517 515 830 819 227
+## 2 533 529 850 830 227
+## 542 540 923 850 160
+## 4 544 545 1004 1022 183
+## 5 554 600 812 837 116
+## 6 554 558 740 728 150
+## 7 555 600 913 854 158
+## 8 557 600 709 723 53
+## 9 557 600 838 846 140
+## : 10 558 600 753 745 138
+## # 336,766 more rows
+# hide any column with a matching name
+select (flights, contains("delay"))
+## # A tibble: 336,776 × 2
+## dep_delay arr_delay
+## <dbl> < db1>
+## 1 2 11
+## 4 20
+## 3 2 33
+## 4 - 1 -18
+## 5 - 6 - 25
+## 6 -4 12
+## 7 - 5 19
+## 8 - 3 - 14
+## 9 - 3 - 8
+## 10 - 2 8
+## # • 336, 766 more rows
+# select) can be used to rename columns, though all columns not mentioned are dropped
+select(flights, arrival_delay= arr_delay)
+## # A tibble: 336,776 × 1
+## arrival _delay
+## <dbl >
+## 11
+## 20
+## 33
+## -18
+## -25
+## 12
+## 7 19
+## 8 -14
+## - 8
+## 10 8
+336,766 more rows
+# rename() does the same thing, except all columns not mentioned are kept
+rename (flights, arrival_delay= arr_delay)
+
+## # A tibble: 336,776 × 19
+## year month day dep_time sched_dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹int› ‹int> < int> ‹dbl> ‹int> ‹int>
+## 2013 1 1 517 515 2 830 819
+## 2 2013 1 1 533 529 4 850 830
+## 2013 1 542 540 2 923 850
+## 2013 1 1 544 545 -1 1004 1022
+## 2013 1 554 600 - 6 812 837
+## 2013 1 554 558 -4 740 728
+## 2013 1 555 600 - 5 913 854
+## 8 2013 1 557 600 - 3 709 723
+## 2013 1 1 557 600 - 3 838 846
+## 2013 1 1 558 600 - 2 753 745
+## 336,766 more rows
+## # 11 more variables: arrival _delay ‹dbl›, carrier ‹chr›, flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time ‹dbl›, distance ‹ dbl›,
+## # hour < dbl›, minute ‹dbl›, time_hour ‹ dttm›
+Choosing Rows: filter(), between(), and slice()
+To choose rows based on a specific criterion, use filter():
+filter(flights, dep_delay > 30)
+## # A tibble: 48,291 × 19
+## year month day dep_time sched I_dep_time dep_delay arr_time sched_arr_time
+## ‹int> ‹int› ‹int> <int> < int> <db1 > ‹int› < int>
+## 1 2013 1 1 732 645 47 1011 941
+## 2 2013 1 1 749 710 39 939 850
+## 2013 1 1 811 630 101 1047 830
+## 4 2013 1 1 826 715 71 1136 1045
+## 2013 1 1 848 1835 853 1001 1950
+## 6 2013 1 1 903 820 43 1045 955
+## 2013 1 1 909 810 59 1331 1315
+## 8 2013 1 1 953 921 32 1320 1241
+## 9 2013 1 1 957 733 144 1056 853
+## : 10 2013 1 1 1025 951 34 1258 1302
+## # 48,281 more rows
+## # • 11 more variables: arr_delay ‹dbl›, carrier ‹chr», flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr», air_time ‹dbl›, distance ‹ dbl>,
+## # hour < dbl›, minute ‹ dbl›, time_hour ‹ dttm›
+filter (flights, month == 12)
+## # A tibble: 28,135 × 19
+## year month day dep_time sched_dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹int› < int› <db1 > ‹int> < int›
+## 2013 12 2359 446 445
+## 2013 12 2359 18 437
+## 2013 12 1 453 500 - 7 636 651
+## 2013 12 1 520 515 5 749 808
+2013 12 536 540 -4 845 850
+## 6 2013 12 1 540 550 -10 1005 1027
+## 2013 12 1 541 545 -4 734 755
+## 2013 12 1 546 545 1 826 835
+## 2013 12 1 549 600 -11 648 659
+## 10 2013 12 1 550 600 -10 825 854
+## # • 28,125 more rows
+
+## # 11 more variables: arr_delay ‹dbl›, carrier ‹chr›, flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time < dbl›, distance ‹ dbl›,
+## # hour ‹dbl›, minute ‹ dbl›, time_hour ‹dttm›
+filter (flights, month %in% c (6, 7))
+## # A tibble: 57,668 × 19
+## year month day dep_time sched I_dep_time dep_delay arr_time sched_arr_time
+## ‹int › ‹int› ‹int> ‹int> ‹int> ‹dbl> < int> ‹int›
+## 2013 6 1 2 2359 3 341 350
+## 2013 6 1 451 500 - 9 624 640
+## 2013 6 1 506 515 - 9 715 800
+## 2013 6 1 534 545 - 11 800 829
+## 2013 6 1 538 545 -7 925 922
+## 6 2013 6 1 539 540 - 1 832 840
+## 2013 6 1 546 600 - 14 850 910
+## 2013 6 1 551 600 - 9 828 850
+## 9 2013 6 1 552 600 - 8 647 655
+## 10 2013 6 1 553 600 -7 700 711
+## # 57,658 more rows
+## # O 11 more variables: arr_delay ‹dbl›, carrier ‹chr», flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time ‹dbl›, distance ‹dbl›,
+## # hour ‹dbl›, minute ‹ dbl›, time_hour ‹dttm›
+filter (flights, month>=6,year<=8)
+## # A tibble: 0 × 19
+## # 19 variables: year ‹int›, month ‹ int›, day ‹int›, dep_time ‹ int›,
+## # sched_dep_time ‹int›, dep_delay ‹dbl›, arr_time ‹int›,
+## # sched_arr_time ‹ int›, arr_delay ‹dbl›, carrier ‹chr›, flight ‹ int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time ‹dbl›, distance ‹dbl>,
+## # hour ‹dbl›, minute ‹ dbl›, time_hour ‹ dttm›
+##OR
+filter(flights, month >= 6 & month <= 8)
+## # A tibble: 86,995 × 19
+## year month day dep_time sched_dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹int› ‹int> ‹int> ‹dbl> ‹int> < int›
+## 2013 6 1 2 2359 3 341 350
+## 2 2013 6 1 451 500 -9 624 640
+## 3 2013 6 1 506 515 - 9 715 800
+## 2013 6 1 534 545 -11 800 829
+## 5 2013 6 1 538 545 -7 925 922
+## 6 2013 6 1 539 540 -1 832 840
+## 2013 6 1 546 600 - 14 850 910
+## 2013 6 1 551 600 - 9 828 850
+## 9 2013 6 1 552 600 - 8 647 655
+## 10 2013 6 1 553 600 -7 700 711
+## # 86,985 more rows
+## # 11 more variables: arr_delay ‹dbl›, carrier ‹chr›, flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr», dest ‹chr», air_time ‹dbl›, distance ‹dbl›,
+## # hour ‹dbl›, minute ‹ dbl›, time_hour ‹ dttm›
+# between() is a concise alternative for determining if numeric values fall in a range
+filter(flights, between(dep_delay, 10, 30))
+## # A tibble: 37,402 × 19
+## year month day dep_time sched_dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹int> <int> ‹int> ‹dbl > ‹int> ‹int>
+## 1 2013 1 1 611 600 11 945 931
+## 2 2013 1 1 623 610 13 920 915
+
+## 3 2013 1 632 608 24 740 728
+## 4 2013 1 1 743 730 13 1107 1100
+## 5 2013 1 1 743 730 13 1059 1056
+## 6 2013 1 1 851 840 11 1215 1206
+## 7 2013 1 1 906 843 23 1134 1125
+## 8 2013 1 1 912 900 12 1241 1220
+## 9 2013 1 1 914 900 14 1058 1043
+## 10 2013 1 1 920 905 15 1039 1025
+## # 37,392 more rows
+## # 11 more variables: arr_delay ‹dbl›, carrier ‹chr›, flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time ‹dbl›, distance ‹dbl›,
+## # hour ‹dbl›, minute ‹dbl›, time_hour ‹ dttm›
+# sLice() filters rows by position
+slice(flights, 1000:1005)
+## # A tibble: 6 × 19
+## year month day dep_time sched _dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹ int› ‹int> ‹int› ‹abl> ‹int> ‹int>
+## 1 2013 1 2 809 810 - 1 950 948
+## 2 2013 2 810 800 10 1008 1014
+## 3 2013 1 2 811 815 -4 1100 1056
+## 4 2013 1 2 811 815 -4 1126 1131
+## 5 2013 1 2 811 820 - 9 944 955
+## 6 2013 1 2 815 815 1109 1128
+## # 11 more variables: arr_delay < dbl›, carrier ‹chr›, flight ‹ int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr», air_time ‹dbl›, distance ‹ dbl›,
+## # hour ‹dbl›, minute < dbl›, time_hour ‹ dttm›
+2.10.4 The Pipe Operator
+The %>% operator from the magrittr package allows you to chain commands together, making the code
+cleaner and easier to read.
+What if you want to select and filter at the same time? There are three ways to do this: use intermediate steps,
+nested functions, or pipes.
+With intermediate steps, you create a temporary data frame and use that as input to the next function, like this:
+flights_filtered = filter(flights, dep_delay ‹ 30)
+flights_sm1 = select(flights_filtered, origin, dest, dep_delay)
+This is readable but can clutter up your workspace with lots of objects that you have to name individually.
+With multiple steps, that can be hard to keep track of.
+You can also nest functions (i.e., one function inside of another), like this:
+flights_sml = select(filter(flights, dep_delay ‹ 30), origin, dest, dep_delay)
+This is handy but can be difficult to read if too many functions are nested, as R evaluates the expression from
+the inside out (in this case, filtering and then selecting).
+
+The last option, pipes, are a recent addition to R. Pipes let you take the output of one function and send
+it directly to the next, which is useful when you need to do many things to the same dataset. Pipes in R
+look like %>% and are made available via the magrittr package, installed automatically with dplyr. If
+you use RStudio, you can type the pipe with CtrI + Shift + M if you have a PC or Cmd + Shift + M if
+you have a Mac.
+flights %% filter (dep_delay ‹ 30) %›% select(origin, dest, dep_delay)
+## # A tibble: 279,108 × 3
+## origin dest dep_delay
+## ‹chry ‹chr>
+## 1 EWR IAH 2
+## 2 LGA IAH 4
+## 3 JFK MIA 2
+4 JFK BQN - 1
+5 LGA ATL - 6
+6 EWR ORD -4
+EWR FLL - 5
+## 8 LGA IAD - 3
+## 9 JFK - 3
+## 10 LGA - 2
+## # • 279,098 more rows
+In the above code, we use the pipe to send the flights' dataset first through filter to keep rows where dep_
+delay is less than 30 and then through select to keep only the origin, dest, and dep_delay columns. Since
+%> % takes the object on its left and passes it as the first argument to the function on its right, we don't need
+to explicitly include the data frame as an argument to the filter() and select functions any more.
+Some may find it helpful to read the pipe like the word. For instance, in the above example, we took the data
+frame flights, then we filtered for rows with dep_delay < 30, and then we selected columns origin, dest, and
+dep_delay. The dplyr functions by themselves are somewhat simple, but by combining them into linear
+workflows with the pipe, we can accomplish more complex manipulations of data frames.
+If we want to create a new object with this smaller version of the data, we can assign it a new name:
+flights_sml = flights %›% filter(dep_delay ‹ 30) %›% select(origin, dest, dep_delay)
+flights_sml
+## # A tibble: 279,108 × 3
+## origin dest dep_delay
+## ‹chr› ‹ chr> ‹dbl>
+## 1 EWR IAH 2
+## 2 LGA IAH 4
+## 3 JFK MIA 2
+## 4 JFK BQN - 1
+## 5 LGA ATL - 6
+## 6 EWR ORD -4
+## 7 EWR FLL - 5
+## 8 LGA IAD - 3
+## 9 JFK MCO - 3
+## 10 LGA ORD - 2
+## # • 279,098 more rows
+Note that the final data frame is the leftmost part of this expression.
+
+2.10.5 Adding New Variables: mutate(), transmute(), and add_rownames()
+To create new columns based on the values in the existing columns, use mutate().
+To create a new column for the flight duration in hours:
+flights %>% mutate(flight_duration_hrs = air_time / 60) %>% head ()
+## # A tibble: 6 × 20
+## year month day dep_time sched_dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹int› ‹int> ‹int> < dbl> < int> ‹int>
+## 1 2013 1 1 517 515 2 830 819
+## 2 2013 1 1 533 529 4 850 830
+## 3 2013 1 1 542 540 2 923 850
+## 4 2013 1 1 544 545 - 1 1004 1022
+## 5 2013 1 1 554 600 - 6 812 837
+## 6 2013 1 1 554 558 -4 740 728
+## # © 12 more variables: arr_delay ‹dbl›, carrier ‹ chr›, flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time ‹dbl›, distance ‹dbl›,
+## # hour ‹dbl›, minute ‹dbl›, time_hour ‹ dttm›, flight_duration_hrs ‹dbl>
+# transmute() only keeps the new variables
+flights %›% transmute(flight_duration_hrs = air_time / 60) %>%
+head ()
+## # A tibble: 6 x 1
+## flight_duration_hrs
+## <dbl>
+## 1 3.78
+## 2 3.78
+## 3 2.67
+## 4 3.05
+## 5 1.93
+## 6 2.5
+
+You can create multiple new columns within the same call:
+flights %›%
+mutate(flight_duration_hrs = air_time / 60,
+flight_speed = distance / air time * 60) %>%
+select (flight_duration_hrs, flight_speed, air_time, distance) %>%
+head ()
+## # A tibble: 6 × 4
+## flight_duration_hrs flight_speed air_time distance
+## <dbl> <db1> ‹dbl> < dbl>
+## 1 3.78 370. 227 1400
+## 2 3.78 374. 227 1416
+## 2.67 408. 160 1089
+## 4 3.05 517. 183 1576
+## 5 1.93 394. 116 762
+## 6 2.5 288. 150 719
+# add_rownames() turns row names into an explicit variable
+flights %›% add_rownames ("flight_id") %>% head()
+## Warning: 'add_rownames() was deprecated in dplyr 1.0.0.
+## i Please use 'tibble:: rownames_to_column() instead.
+## Call 'lifecycle:: last lifecycle warnings) to see where this warning was
+## generated.
+
+## # A tibble: 6 × 20
+flight_id year month day dep_time sched_dep_time dep_delay arr_time
+##<chr> ‹int› ‹int› ‹int› ‹int> ‹int> <dbl> ‹int>
+## 1 1 2013 1 1 517 515 2 830
+## 2 2 2013 1 1 533 529 4 850
+## 33 2013 1 1 542 540 2 923
+## 4 4 2013 544 545 - 1 1004
+## 55 2013 1 1 554 600 - 6 812
+## 6 6 2013 1 1 554 558 -4 740
+## # • 12 more variables: sched_arr_time ‹int›, arr_delay ‹dbl›, carrier ‹chr›,
+## # flight ‹int›, tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time ‹ dbl›,
+## # distance ‹dbl›, hour ‹dbl›, minute ‹dbl›, time_hour ‹dttm>
+2.10.6 Grouping and Summarizing Data
+Using summarise() and group_by(), sample_n, top_n, and distinct
+The group_by) function is used to specify the grouping variables, and it takes as arguments the column
+names that contain the categorical variables for which you want to calculate summary statistics. After group-
+ing the data, you can use summarise() to collapse each group into a single-row summary of that group.
+You can use a variety of functions within summarise, so long as the function can take a vector of data and
+return a single number. Some common aggregating functions in R include:
+• min(x)—minimum value of vector x.
+• max(x)—maximum value of vector x.
+• mean(x)-mean value of vector x.
+• median(x)—median value of vector x.
+• quantile(x, p)—pth quantile of vector x.
+• sd(x)-standard deviation of vector x.
+• var(x)—variance of vector x.
+• IQR(x)—interquartile range (IQR) of vector x.
+Hence, to compute the mean arrival delay by carrier:
+flights %>%
+group_by (carrier) %>%
+summarise (avg_arrival_delay = mean(arr_delay, na.rm = TRUE))
+## # A tibble: 16 × 2
+## carrier avg_arrival_delay
+## < chr> ‹abl>
+## 1 9E 7.38
+## 2 AA 0.364
+## 3 AS - 9.93
+## 4 B6 9.46
+## 5 DL 1.64
+## 6 EV 15.8
+## 7 F9 21.9
+## 8 FL 20.1
+## 9 HA -6.92
+## 10 MQ 10.8
+## 11 00 11.9
+## 12 UA 3.56
+## 13 US 2.13
+
+## 14 VX 1.76
+## 15 WN 9.65
+## 16 YV 15.6
+# sample three rows from each group
+flights %>%
+filter(!is.na(dep_delay)) %>%
+group_by (carrier) %>%
+sample_n(3)
+## # A tibble: 48 × 19
+## # Groups: carrier [16]
+## year month day dep_time sched _dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹int› ‹int> ‹int> <dbl> ‹int> ‹int>
+## 2013 8 25 2042 1935 67 2240 2223
+## 2013 1 21 1448 1455 - 7 1622 1637
+## 3 2013 10 19 1730 1736 -6 1942 2004
+## 2013 11 17 1152 1145 7 1442 1450
+## 5 2013 1 29 919 920 -1 1210 1240
+## 6 2013 11 28 1011 1015 -4 1157 1150
+## 2013 3 23 1813 1820 - 7 2109 2135
+## 8 2013 3 4 1807 1815 -8 2112 2125
+## 9 2013 3 19 722 725 -3 1012 1030
+## 10 2013 4 13 1459 1459 1933 1905
+## # 38 more rows
+## # 11 more variables: arr_delay ‹ dbl›, carrier ‹chr›, flight ‹int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹chr›, air_time ‹dbl›, distance ‹ dbl›,
+## # hour < dbl›, minute < dbl›, time_hour ‹dttm›
+# keep three rows from each group with the top arr_delay
+flights %>%
+group_by(carrier) %>%
+top_n (3, arr_delay)
+## # A tibble: 48 × 19
+## # Groups: carrier [16]
+## year month day dep_time sched_dep_time dep_delay arr_time sched_arr_time
+## ‹int› ‹int› ‹int› ‹int> ‹int> <dbl> ‹int› ‹int>
+## 1 2013 1 9 641 900 1301 1242 1530
+## 2 2013 1 10 1121 1635 1126 1239 1810
+## 3 2013 1 16 1622 800 502 1911 1054
+## 4 2013 1 20 2157 1815 222 46 2130
+## 5 2013 1 30 1222 1115 67 1402 1215
+## 6 2013 10 22 1812 1145 387 2017 1356
+## 7 2013 12 5 756 1700 896 1058 2020
+## 8 2013 12 5 1955 1047 548 2143 1245
+## 9 2013 2 9 1206 900 186 1814 1540
+## 10 2013 2 10 2243 830 853 100 1106
+## # 38 more rows
+## # 11 more variables: arr_delay ‹dbl›, carrier ‹chr›, flight ‹ int›,
+## # tailnum ‹chr›, origin ‹chr›, dest ‹ chr›, air_time ‹ dbl›, distance < dbl›,
+## # hour ‹dbl›, minute ‹dbl›, time_hour ‹ dttm>
+flights_distinct = flights %>%
+select (year, month, day) %>%
+distinct ()
+
+Once the data are grouped, you can also summarize multiple variables at the same time (and not necessarily
+on the same variable). For instance, we could add a column indicating the maximum arrival delay group by
+month and carrier:
+
+flights %>%
+filter(!is.na(dep_delay), !is.na(arr_delay)) %>%
+group_by (month, carrier) …%>%
+summarise(avg_dep_delay = mean(dep_delay, na.rm = TRUE),
+max_arr_delay = max(arr_delay, na.rm = TRUE))
+## 'summarise()' has grouped output by 'month'. You can override using the
+## • groups argument.
+## # A tibble: 185 × 4
+## # Groups: month [12]
+## month carrier avg_dep_delay max_arr_delay
+## ‹int› ‹chr› <dbl> ‹dbl>
+## 1 9E 16.6 370
+## 2 1 AA 6.97 368
+## 1 AS 7.35 196
+## 4 1 B6 9.45 497
+## 5 1 DL 3.79 612
+## 1 EV 24.2 456
+## 1 F9 10 235
+## 1 FL 1.97 235
+## 9 1 HA 54.4 1272
+## 10 1 MQ 6.50 1109
+## # • 175 more rows
+
+It is sometimes useful to rearrange the result of a query to inspect the values. For instance, we can sort on
+min_arr_delay to put the lighter species first:
+flights %>%
+filter(!is.na(dep_delay), !is.na(arr_delay)) %>%
+group_by(month, carrier) %›%
+summarise(avg_dep_delay = mean(dep_delay, na.rm = TRUE),
+min_arr_delay = min(arr_delay, na.rm = TRUE),
+flight_count = n()) %>%
+arrange (min_arr_delay)
+## 'summarise() has grouped output by 'month'. You can override using the
+## •groups argument.
+## # A tibble: 185 × 5
+## # Groups: month [12]
+## month carrier avg_dep_delay min_arr_delay flight_count
+## ‹int› ‹chry
+## 5 VX 496
+## 5 AA 2749
+## 3 5 UA 12.1 4890
+## 5 AS 7.14 - 74 59
+## 5 B6 9.73 - 71 4537
+## 5 DL 9.74 - 71 4066
+## 1 VX 1.11 - 70 314
+## 2 HA 17.4 - 70 28
+
+## 9 2 UA 7.59 - 70 4157
+## 10 5 US 3.02 - 70 1742
+## # 175 more rows
+# summarise() can be used to count the number of rows in each group
+flights %›% group_by(carrier) %›% summarise(cnt = n())
+## # A tibble: 16 × 2
+## carrier cnt
+‹chry < int>
+## 1 9E 18460
+## 2 AA 32729
+## 3 AS 714
+## 4 B6 54635
+## 5 DL 48110
+## 6 EV 54173
+## 7 F9 685
+## 8 FL 3260
+## 9 HA 342
+## 10 MQ 26397
+## 11 00 32
+## 12 UA 58665
+## 13 US 20536
+## 14 VX 5162
+## 15 WN 12275
+## 16 YV 601
+
+2.10.7 Counting Observations
+To count the number of observations for each factor or combination of factors, dplyr offers the count) func-
+tion. For instance, to count the number of rows for each carrier:
+flights %›%
+count (carrier)
+## # A tibble: 16 × 2
+## carrier n
+## ‹chr› ‹int>
+## 1 9E 18460
+## 2 AA 32729
+## 3 AS 714
+## 4 B6 54635
+## 5 DL 48110
+## 6 EV 54173
+## 7 F9 685
+## 8 FL 3260
+## 9 HA 342
+## 10 MQ 26397
+## 11 00 32
+## 12 A 58665
+## : 13 US 20536
+## 14 VX 5162
+## 15 WN 12275
+## 16 YV 601
+
+flights %>%
+count (carrier, month) %>% head ()
+## # A tibble: 6 × 3
+## carrier month n
+## < chr> ‹int› ‹int›
+## 1 9E 1 1573
+## 2 9E 2 1459
+## 3 9E 3 1627
+## 4 9E 1511
+## 5 9E 5 1462
+## 6 9E 1437
+
+Exercises
+1. Download the dataset MERGED2015_16_PP.csv from eLC. This is the college scorecard data from
+2015 to 2016. Load it into a data frame in R. The dataset has too many columns for the head func-
+tion to be very useful. Furthermore, download the file CollegeScoreCardDataDictionary.x/xs. This
+describes the variables in the dataset.
+Hint: there is one bit of messiness in this data: there are missing values for many fields that are
+marked as NULL or Privacy Suppressed. Use the na.strings option in read.csv to correct this. This
+option tells R what value to count as missing data.
+(a) Print the first 10 rows and columns of the dataset to the screen.
+(b) Use the dim function to find the dimensions of the data. How many colleges are in the dataset?
+How many variables are there for each college?
+(c) Find the summary statistics for the admission rate, median SAT critical reading score, and the
+median debt for middle-income families.
+2. The dataset both_sexes.csv is on eLC.
+(a) Download this dataset and read it in as both a tibble and a data frame.
+(b) Print the tibble by entering the tibble name at the cursor. Print the data frame in the same way.
+Compare the results.
+3. There is a second dataset, both_sexes_forExercise.csv. This is modified to have some additional
+descriptive text at the beginning of the file.
+(a) Read this dataset in as a tibble exactly as above, and examine it by clicking on it in the Environment
+window in the upper right. Did it read in correctly?
+(b) Read it in again using the skip option in read_csv to skip these lines. Examine the result again.
+4. Write an R code using pipes to subset the flights dataset, where we filter the rows for flights that
+departed before 2010 and retain the year, origin, and dep_delay columns. Print the output.
+5. Write an R code to create a new data frame from the flights dataset that meets the following criteria:
+contain only the carrier column and a new column called distance_km containing the distance values
+converted to kilometers. In this distance_km column, there are no NAs, and all values are greater than
+100 km.
+6. Write an R code to find how many flights occurred in each month. Also, write an R code to find the
+mean, min, and max departure delay for each carrier. Add the number of flights for each carrier-
+month combination.
+
+7. Consider the parcels.csv dataset. This dataset contains information about parcel boundaries with
+address and revenue-related information for properties in Wake County, NC, USA.
+Import the data as a tibble using the suitable function and call it wake.
+(a) Write an R code to choose a subset of three variables CALC_AREA, REID, and CITY_DECODE
+and 10 random rows from wake and save it as an object named wake_mini. Experiment renam-
+ing the variable CITY_DECODE as CITY_NAME using the function select) and rename on
+wake_mini. What is the difference between the two functions?
+(b) Write an R code to create a new variable Percel_Area by multiplying the CALC_AREA with
+43,560 and only keeping the first 10 observations of the variable Parcel_Area in the output.
+(c) Write an R code to compute the mean CALC_AREA for each design style. Use the variable
+DESIGN_STYLE_DECODE for grouping variable.
+(d) Write an R code to find which city has the fewest land parcels in the dataset. (Use the variable
+CITY_DECODE).
+(e) Write an R code to select all parcels (CITY_DECODE) that are located in APEX and are more
+than one acre in area (CALC_AREA, and choose only the variables the year a parcel was built
+(YEAR_BUILT) and the total value (TOTAL_VALUE_ASSD). Sort the result in ascending
+order by year built.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
